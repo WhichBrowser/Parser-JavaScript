@@ -33,5 +33,12 @@ export interface AnalyserOptions {
   engine?: number;
   features?: number;
   useragent?: string;
+  /**
+   * cache/cacheExpires/cacheCheckInterval flow through this same options object all the way from
+   * Parser.analyse() to Cache.analyseWithCache() - not read anywhere in the Analyser tree itself.
+   */
+  cache?: string;
+  cacheExpires?: number;
+  cacheCheckInterval?: number;
   [key: string]: unknown;
 }
