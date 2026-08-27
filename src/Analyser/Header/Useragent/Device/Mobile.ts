@@ -1,12 +1,13 @@
 /* eslint-disable no-useless-escape */
 
-const Constants = require('../../../../constants');
-const Version = require('../../../../model/Version');
-const Family = require('../../../../model/Family');
-const DeviceModels = require('../../../../data/DeviceModels');
+import Constants = require('../../../../constants');
+import Version = require('../../../../model/Version');
+import Family = require('../../../../model/Family');
+import DeviceModels = require('../../../../data/DeviceModels');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Mobile {
-  static detectMobile(ua) {
+  static detectMobile(this: AnalyserContext, ua: string): void {
     /* Detect the type based on some common markers */
     Mobile.detectGenericMobile.call(this, ua);
     /* Look for specific manufacturers and models */
@@ -21,14 +22,14 @@ class Mobile {
   }
 
   /* Generic markers */
-  static detectGenericMobile(ua) {
+  static detectGenericMobile(this: AnalyserContext, ua: string): void {
     if (/(MIDP|CLDC|UNTRUSTED\/|3gpp-gba|[Ww][Aa][Pp]2.0|[Ww][Aa][Pp][ _-]?[Bb]rowser)/u.test(ua)) {
       this.data.device.type = Constants.deviceType.MOBILE;
     }
   }
 
   /* Microsoft KIN */
-  static detectKin(ua) {
+  static detectKin(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /KIN\.(One|Two) ([0-9.]*)/iu.exec(ua))) {
       this.data.os.name = 'Kin OS';
@@ -51,7 +52,7 @@ class Mobile {
   }
 
   /* Nokia */
-  static detectNokia(ua) {
+  static detectNokia(this: AnalyserContext, ua: string): void {
     let match;
     let device;
 
@@ -110,7 +111,7 @@ class Mobile {
   }
 
   /* Samsung */
-  static detectSamsung(ua) {
+  static detectSamsung(this: AnalyserContext, ua: string): void {
     let match;
     let device;
     let version;
@@ -201,7 +202,7 @@ class Mobile {
   }
 
   /* Generic models */
-  static detectGenericMobileModels(ua) {
+  static detectGenericMobileModels(this: AnalyserContext, ua: string): void {
     let match;
     if (this.data.device.identified & Constants.id.PATTERN) {
       return;
@@ -597,7 +598,7 @@ class Mobile {
   }
 
   /* Japanese models */
-  static detectJapaneseMobileModels(ua) {
+  static detectJapaneseMobileModels(this: AnalyserContext, ua: string): void {
     let match;
     let device;
 
@@ -609,13 +610,9 @@ class Mobile {
     }
     /* Sometimes DoCoMo UA strings are (partially) encoded */
     if (/^DoCoMo/u.test(ua)) {
-      ua = ua.replace(
-        /\\x([0-9A-Fa-f]{2})/g,
-        function (m) {
-          return String.fromCharCode(parseInt(m.substring(2), 16));
-        },
-        ua
-      );
+      ua = ua.replace(/\\x([0-9A-Fa-f]{2})/g, function (m) {
+        return String.fromCharCode(parseInt(m.substring(2), 16));
+      });
       /* Replace non ascii charancter series with a ' ' */
       ua = ua.replace(/[^\u0000-\u007F]+/g, ' ');
     }
@@ -624,7 +621,7 @@ class Mobile {
     let manufacturer = null;
     let carrier = null;
     let falsepositive = false;
-    let ids = {
+    let ids: Record<string, string> = {
       CA: 'Casio',
       DL: 'Dell',
       ER: 'Ericsson',
@@ -874,7 +871,7 @@ class Mobile {
   }
 
   /* Device models not identified by a prefix */
-  static detectGenericMobileLocations(ua) {
+  static detectGenericMobileLocations(this: AnalyserContext, ua: string): void {
     if (this.data.device.identified & Constants.id.PATTERN) {
       return;
     }
@@ -961,7 +958,7 @@ class Mobile {
     }
   }
 
-  static identifyBasedOnIdentifier() {
+  static identifyBasedOnIdentifier(this: AnalyserContext): void {
     if (this.data.device.identified & Constants.id.MATCH_UA) {
       return;
     }
@@ -986,7 +983,7 @@ class Mobile {
     }
   }
 
-  static identifyBasedOnIdUsingOs(id) {
+  static identifyBasedOnIdUsingOs(this: AnalyserContext, id: string): void {
     let device;
     switch (this.data.os.getFamily()) {
       case 'Android':
@@ -1034,7 +1031,7 @@ class Mobile {
     }
   }
 
-  static identifyBasedOnId(id) {
+  static identifyBasedOnId(this: AnalyserContext, id: string): void {
     let device;
     if (this.data.device.type !== 'mobile') {
       return;
@@ -1093,4 +1090,4 @@ class Mobile {
   }
 }
 
-module.exports = Mobile;
+export = Mobile;
