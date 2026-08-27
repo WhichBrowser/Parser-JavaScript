@@ -1,19 +1,19 @@
-const Device = require('../model/Device');
-const Constants = require('../constants');
+import Device = require('../model/Device');
+import Constants = require('../constants');
+
+const isDefined = (test: unknown): boolean => typeof test !== 'undefined';
+
 /**
  * DeviceModels utility
  *
  * @internal
  */
 class DeviceModels {
-  /**
-   *
-   * @param {string} type
-   * @param {string} model
-   *
-   * @return {Device}
-   */
-  static identify(type, model) {
+  // The *_MODELS / *_INDEX data tables are attached dynamically below, keyed by
+  // `${TYPE}_MODELS` / `${TYPE}_INDEX`, and some are (re)loaded lazily inside identify().
+  static [key: string]: any;
+
+  static identify(type: string, model: string): Device {
     const modelsName = `${type.toUpperCase()}_MODELS`;
     DeviceModels[modelsName] = require(`../../data/models-${type}`)[modelsName];
     if (type !== 'blackberry' && type !== 'ios') {
@@ -60,24 +60,12 @@ class DeviceModels {
     return DeviceModels.identifyList(DeviceModels.FEATURE_INDEX, DeviceModels.FEATURE_MODELS, model);
   }
 
-  /**
-   *
-   * @param {string} model
-   *
-   * @return {Device}
-   */
-  static identifyWindowsMobile(model) {
+  static identifyWindowsMobile(model: string): Device {
     model = model.replace(/^(HTC|SAMSUNG|SHARP|Toshiba)\//u, '');
     return DeviceModels.identifyList(DeviceModels.WM_INDEX, DeviceModels.WM_MODELS, model);
   }
 
-  /**
-   *
-   * @param {string} model
-   *
-   * @return {Device}
-   */
-  static identifyIOS(model) {
+  static identifyIOS(model: string): Device {
     const original = model;
     model = model.replace('Unknown ', '');
     model = model.replace(/iPh([0-9],[0-9])/, 'iPhone$1');
@@ -103,13 +91,7 @@ class DeviceModels {
     return device;
   }
 
-  /**
-   *
-   * @param {string} model
-   *
-   * @return {Device}
-   */
-  static identifyBlackBerry(model) {
+  static identifyBlackBerry(model: string): Device {
     const original = model;
     let match;
     if ((match = model.match(/BlackBerry ?([0-9]+)/iu))) {
@@ -135,13 +117,7 @@ class DeviceModels {
     return device;
   }
 
-  /**
-   *
-   * @param {string} model
-   *
-   * @return {Device}
-   */
-  static identifyAndroid(model) {
+  static identifyAndroid(model: string): Device {
     const result = DeviceModels.identifyList(DeviceModels.ANDROID_INDEX, DeviceModels.ANDROID_MODELS, model);
     if (!result.identified) {
       model = DeviceModels.cleanup(model);
@@ -164,16 +140,7 @@ class DeviceModels {
     return result;
   }
 
-  /**
-   *
-   * @param {object} index
-   * @param {object} list
-   * @param {string} model
-   * @param {boolean} cleanup
-   *
-   * @return {Device}
-   */
-  static identifyList(index, list, model, cleanup = true) {
+  static identifyList(index: any, list: any, model: string, cleanup = true): Device {
     const original = model;
     if (cleanup) {
       model = DeviceModels.cleanup(model);
@@ -187,8 +154,8 @@ class DeviceModels {
       generic: false,
     });
     const keys = [`@${model.substring(0, 2).toUpperCase()}`, '@'];
-    let pattern = null;
-    let match = null;
+    let pattern: any = null;
+    let match: any = null;
     for (const key of keys) {
       if (index[key]) {
         for (let v of index[key]) {
@@ -222,7 +189,7 @@ class DeviceModels {
               }
             }
             if (match) {
-              match = match.reduce((acc, item, index) => {
+              match = match.reduce((acc: any, item: any, index: number) => {
                 if (!!item && typeof item === 'object' && !Array.isArray(item)) {
                   Object.keys(item).forEach((key) => (acc[key] = item[key]));
                 } else {
@@ -260,15 +227,7 @@ class DeviceModels {
     return device;
   }
 
-  /**
-   *
-   * @param {string} model
-   * @param {string} original
-   * @param {string} pattern
-   *
-   * @return {string}
-   */
-  static applyMatches(model, original, pattern) {
+  static applyMatches(model: string, original: string, pattern: string): string {
     if (model && model.includes('$') && pattern.endsWith('!')) {
       const matches = new RegExp(`^${pattern.substring(0, pattern.length - 1)}`, 'iu').exec(original);
       if (matches) {
@@ -280,14 +239,7 @@ class DeviceModels {
     return model;
   }
 
-  /**
-   *
-   * @param {string} pattern
-   * @param {string} model
-   *
-   * @return {boolean}
-   */
-  static hasMatch(pattern, model) {
+  static hasMatch(pattern: string, model: string): boolean {
     pattern = DeviceModels.cleanUpPattern(pattern);
     if (pattern.endsWith('!!')) {
       const regex2 = new RegExp(`^${pattern.substring(0, pattern.length - 2)}`, 'iu');
@@ -302,33 +254,19 @@ class DeviceModels {
 
   /**
    * Make the pattern compatible with JavaScript and transform it to string
-   *
-   * @param {string} pattern
-   *
-   * @return {string}
    */
-  static cleanUpPattern(pattern) {
+  static cleanUpPattern(pattern: string): string {
     return `${pattern}`.replace('(?i)', '').replace('\\-', '-');
   }
 
   /**
    * Make the pattern compatible with JavaScript key, remove something like O\+ and tranform it to O+
-   *
-   * @param {string} pattern
-   *
-   * @return {string}
    */
-  static getKey(pattern) {
+  static getKey(pattern: string): string {
     return `${pattern}`.replace('\\', '');
   }
 
-  /**
-   *
-   * @param {string} s
-   *
-   * @return {boolean}
-   */
-  static cleanup(s = '') {
+  static cleanup(s = ''): string {
     s = s.replace(/^phone\//, '');
     s = s.replace(/^(\/|; |;)/u, '');
     s = s.replace(/\/[^/]+$/u, '');
@@ -388,7 +326,6 @@ class DeviceModels {
     return s;
   }
 }
-const isDefined = (test) => typeof test !== 'undefined';
 
 DeviceModels.ANDROID_MODELS = [];
 DeviceModels.ASHA_MODELS = [];
@@ -424,4 +361,4 @@ DeviceModels.SYMBIAN_INDEX = [];
 DeviceModels.FEATURE_INDEX = [];
 DeviceModels.KDDI_INDEX = [];
 
-module.exports = DeviceModels;
+export = DeviceModels;

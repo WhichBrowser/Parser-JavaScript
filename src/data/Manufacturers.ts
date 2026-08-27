@@ -1,21 +1,21 @@
-const Constants = require('../constants');
+import Constants = require('../constants');
+
 const {
   MANUFACTURERS: { TELEVISION, GENERIC },
-} = require('../../data/manufacturer-names');
+} = require('../../data/manufacturer-names') as {
+  MANUFACTURERS: { TELEVISION: Record<string, string>; GENERIC: Record<string, string> };
+};
+
 /**
  * Manufacturers utility
  *
  * @internal
  */
 class Manufacturers {
-  /**
-   *
-   * @param {string} type
-   * @param {string} name
-   *
-   * @return {string}
-   */
-  static identify(type, name) {
+  static TELEVISION: Record<string, string>;
+  static GENERIC: Record<string, string>;
+
+  static identify(type: string, name: string): string {
     name = name.trim().replace(/^CUS:/u, '');
 
     if (type === Constants.deviceType.TELEVISION) {
@@ -34,4 +34,4 @@ class Manufacturers {
 Manufacturers.TELEVISION = TELEVISION;
 Manufacturers.GENERIC = GENERIC;
 
-module.exports = Manufacturers;
+export = Manufacturers;

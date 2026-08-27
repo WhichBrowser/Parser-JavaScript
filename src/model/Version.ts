@@ -5,7 +5,7 @@ interface VersionProperties {
   hidden?: boolean;
   nickname?: string;
   alias?: string;
-  details?: number;
+  details?: number | null;
   builds?: boolean;
 }
 

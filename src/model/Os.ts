@@ -1,7 +1,11 @@
 import NameVersion = require('./primitive/NameVersion');
 import Family = require('./Family');
+import Version = require('./Version');
 
 interface OsProperties {
+  name?: string | null;
+  alias?: string | null;
+  version?: Version | null;
   family?: Family | null;
   edition?: string | null;
   hidden?: boolean;

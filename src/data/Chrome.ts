@@ -1,18 +1,18 @@
-const chromeVersions = require('../../data/browsers-chrome.js');
+const chromeVersions = require('../../data/browsers-chrome.js') as {
+  DESKTOP: Record<string, string>;
+  MOBILE: Record<string, string>;
+};
+
 /**
  * Chrome utility
  *
  * @internal
  */
 class Chrome {
-  /**
-   *
-   * @param {string} platform
-   * @param {string} version
-   *
-   * @return {string}
-   */
-  static getChannel(platform, version) {
+  static DESKTOP: Record<string, string>;
+  static MOBILE: Record<string, string>;
+
+  static getChannel(platform: string, version: string): string | undefined {
     version = version.split('.').slice(0, 3).join('.');
 
     switch (platform) {
@@ -28,4 +28,4 @@ class Chrome {
 Chrome.DESKTOP = chromeVersions.DESKTOP;
 Chrome.MOBILE = chromeVersions.MOBILE;
 
-module.exports = Chrome;
+export = Chrome;

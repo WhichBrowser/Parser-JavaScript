@@ -1,28 +1,44 @@
-/**
- * @typedef {object} BrowserAndOtherReturn
- * @property {object} browser
- * @property {object} device
- */
-/**
- * @typedef {object} OtherReturn
- * @property {object} browser
- * @property {object} device
- */
-const Browser = require('../model/Browser');
-const Version = require('../model/Version');
+import Browser = require('../model/Browser');
+import Version = require('../model/Version');
+
+interface ApplicationEntry {
+  name: string;
+  id?: string;
+  regexp: RegExp;
+  hidden?: boolean;
+  details?: number;
+  type?: string;
+}
+
+interface IdentifyResult {
+  browser: {
+    name: string;
+    hidden: boolean;
+    stock: boolean;
+    channel: string;
+    type: string;
+    version: Version | null;
+  };
+  device: { type: string } | null;
+}
+
 /**
  * Applications utility
  *
  * @internal
  */
 class Applications {
+  static BOTS: ApplicationEntry[];
+  static BOTS_REGEX: RegExp;
+  static BROWSERS: Record<string, ApplicationEntry[]>;
+  static BROWSERS_REGEX: RegExp;
+  static OTHERS: Record<string, ApplicationEntry[]>;
+  static OTHERS_REGEX: RegExp;
+
   /**
-   *
-   * @param {string} ua the User-Agent string
-   *
-   * @return {BrowserAndOtherReturn}
+   * @param ua the User-Agent string
    */
-  static identifyBrowser(ua = '') {
+  static identifyBrowser(ua = ''): IdentifyResult | undefined {
     if (ua.match(Applications.BROWSERS_REGEX)) {
       for (const type of Object.keys(Applications.BROWSERS)) {
         for (const item of Applications.BROWSERS[type]) {
@@ -51,12 +67,9 @@ class Applications {
   }
 
   /**
-   *
-   * @param {string} ua the User-Agent string
-   *
-   * @return {BrowserAndOtherReturn}
+   * @param ua the User-Agent string
    */
-  static identifyOther(ua = '') {
+  static identifyOther(ua = ''): IdentifyResult | undefined {
     if (ua.match(Applications.OTHERS_REGEX)) {
       for (const type of Object.keys(Applications.OTHERS)) {
         for (const item of Applications.OTHERS[type]) {
@@ -85,12 +98,9 @@ class Applications {
   }
 
   /**
-   *
-   * @param {string} ua the User-Agent string
-   *
-   * @return {Browser}
+   * @param ua the User-Agent string
    */
-  static identifyBot(ua = '') {
+  static identifyBot(ua = ''): Browser | undefined {
     if (!ua) {
       return;
     }
@@ -124,4 +134,4 @@ Applications.BROWSERS_REGEX = require('../../data/regexes/applications-browsers'
 Applications.OTHERS = require('../../data/applications-others').OTHERS;
 Applications.OTHERS_REGEX = require('../../data/regexes/applications-others').OTHERS_REGEX;
 
-module.exports = Applications;
+export = Applications;

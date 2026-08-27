@@ -2,8 +2,12 @@ import NameVersion = require('./primitive/NameVersion');
 import Constants = require('../constants');
 import Using = require('./Using');
 import Family = require('./Family');
+import Version = require('./Version');
 
 interface BrowserProperties {
+  name?: string | null;
+  alias?: string | null;
+  version?: Version | null;
   using?: Using | null;
   family?: Family | null;
   channel?: string | null;
