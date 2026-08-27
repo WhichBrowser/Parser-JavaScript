@@ -1,32 +1,37 @@
-const NameVersion = require('./primitive/NameVersion');
+import NameVersion = require('./primitive/NameVersion');
+import Family = require('./Family');
+
+interface OsProperties {
+  family?: Family | null;
+  edition?: string | null;
+  hidden?: boolean;
+}
+
 /**
  * Class that represents an OS
  *
  * @internal
  */
 class Os extends NameVersion {
+  family?: Family | null;
+  edition?: string | null;
+  hidden?: boolean;
+
   /**
    * constructor
    *
-   * @param {object}  [properties] An optional object to set after setting it to the default values
-   * @param {Family}  [properties.family]
-   * @param {string}  [properties.edition]
-   * @param {boolean} [properties.hidden=false]
-   *
    * @internal
    */
-  constructor(properties = {}) {
+  constructor(properties: OsProperties = {}) {
     super(Object.assign({}, { hidden: false }, properties));
   }
 
   /**
    * Set the properties to the default values
    *
-   * @param   {Object|null}  properties  An optional object of properties to set after setting it to the default values
-   *
    * @internal
    */
-  reset(properties = null) {
+  reset(properties: OsProperties | null = null): void {
     super.reset();
     this.family = null;
     this.edition = null;
@@ -38,10 +43,8 @@ class Os extends NameVersion {
 
   /**
    * Return the name of the operating system family
-   *
-   * @return {string}
    */
-  getFamily() {
+  getFamily(): string {
     if (this.family) {
       return this.family.getName();
     }
@@ -50,12 +53,8 @@ class Os extends NameVersion {
 
   /**
    * Is the operating from the specified family
-   *
-   * @param  {string}   name   The name of the family
-   *
-   * @return {boolean}
    */
-  isFamily(name) {
+  isFamily(name: string): boolean {
     if (this.getName() === name) {
       return true;
     }
@@ -69,10 +68,8 @@ class Os extends NameVersion {
 
   /**
    * Get the name and version in a human readable format
-   *
-   * @return {string}
    */
-  toString() {
+  toString(): string {
     if (this.hidden) {
       return '';
     }
@@ -86,11 +83,9 @@ class Os extends NameVersion {
    * Get an object with all defined properties
    *
    * @internal
-   *
-   * @return {object}
    */
-  toObject() {
-    const result = {};
+  toObject(): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
     if (this.name) {
       result.name = this.name;
     }
@@ -104,11 +99,11 @@ class Os extends NameVersion {
       result.edition = this.edition;
     }
     let versionObj;
-    if (this.version && Object.keys((versionObj = this.version.toObject())).length) {
+    if (this.version && Object.keys((versionObj = this.version.toObject()) as any).length) {
       result.version = versionObj;
     }
     return result;
   }
 }
 
-module.exports = Os;
+export = Os;

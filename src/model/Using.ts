@@ -1,17 +1,16 @@
-const NameVersion = require('./primitive/NameVersion');
+import NameVersion = require('./primitive/NameVersion');
+
 /**
  * @internal
  */
-class Family extends NameVersion {
+class Using extends NameVersion {
   /**
    * Get an object with all defined properties
    *
    * @internal
-   *
-   * @return {object|string}
    */
-  toObject() {
-    const result = {};
+  toObject(): Record<string, unknown> | string {
+    const result: Record<string, unknown> = {};
     if (this.name && !this.version) {
       return this.name;
     }
@@ -22,13 +21,10 @@ class Family extends NameVersion {
 
     if (this.version) {
       result.version = this.version.toObject();
-      if (typeof result.version === 'string' && !result.version.includes('.')) {
-        result.version = Number(result.version);
-      }
     }
 
     return result;
   }
 }
 
-module.exports = Family;
+export = Using;

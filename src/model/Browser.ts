@@ -1,39 +1,47 @@
-const NameVersion = require('./primitive/NameVersion');
-const Constants = require('../constants');
+import NameVersion = require('./primitive/NameVersion');
+import Constants = require('../constants');
+import Using = require('./Using');
+import Family = require('./Family');
+
+interface BrowserProperties {
+  using?: Using | null;
+  family?: Family | null;
+  channel?: string | null;
+  stock?: boolean;
+  hidden?: boolean;
+  mode?: string;
+  type?: string;
+}
+
 /**
  * Represents a Browser
- *
- * @param   {Object|null}  properties  An optional Object of properties to set after setting it to the default values
  *
  * @internal
  */
 class Browser extends NameVersion {
+  channel?: string | null;
+  using?: Using | null;
+  family?: Family | null;
+  stock?: boolean;
+  hidden?: boolean;
+  mode?: string;
+  type?: string;
+
   /**
    * constructor
    *
-   * @param {object} [properties]
-   * @param {Using} [properties.using] Information about web views the browser is using
-   * @param {Family} [properties.family] To which browser family does this browser belong
-   * @param {string} [properties.channel]
-   * @param {boolean} [properties.stock=true]
-   * @param {boolean} [properties.hidden=false]
-   * @param {string} [properties.mode='']
-   * @param {string} [properties.type='']
-   *
    * @internal
    */
-  constructor(properties = {}) {
+  constructor(properties: BrowserProperties = {}) {
     super(Object.assign({}, { stock: true, hidden: false, mode: '', type: '' }, properties));
   }
 
   /**
    * Set the properties to the default values
    *
-   * @param   {Object|null}  properties  An optional Object of properties to set after setting it to the default values
-   *
    * @internal
    */
-  reset(properties = null) {
+  reset(properties: BrowserProperties | null = null): void {
     super.reset();
 
     this.channel = null;
@@ -50,42 +58,30 @@ class Browser extends NameVersion {
 
   /**
    * Get the name in a human readable format
-   *
-   * @return {string}
    */
-  getName() {
+  getName(): string {
     const name = super.getName();
     return name ? `${name}${this.channel ? ` ${this.channel}` : ''}` : '';
   }
 
   /**
    * Is the browser from the specified family
-   *
-   * @param  {string}   name   The name of the family
-   *
-   * @return {boolean}
    */
-  isFamily(name) {
+  isFamily(name: string): boolean {
     return this.getName() === name || (!!this.family && this.family.getName() === name);
   }
 
   /**
    * Is the browser using the specified webview
-   *
-   * @param  {string}   name   The name of the webview
-   *
-   * @return {boolean}
    */
-  isUsing(name) {
+  isUsing(name: string): boolean {
     return !!this.using && this.using.getName() === name;
   }
 
   /**
    * Get a combined name and version number in a human readable format
-   *
-   * @return {string}
    */
-  toString() {
+  toString(): string {
     if (this.hidden) {
       return '';
     }
@@ -102,11 +98,9 @@ class Browser extends NameVersion {
    * Get object with all defined properties
    *
    * @internal
-   *
-   * @return {object}
    */
-  toObject() {
-    const result = {};
+  toObject(): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
 
     if (this.name) {
       result.name = this.name;
@@ -125,7 +119,7 @@ class Browser extends NameVersion {
     }
 
     let versionObj;
-    if (this.version && Object.keys((versionObj = this.version.toObject())).length) {
+    if (this.version && Object.keys((versionObj = this.version.toObject()) as any).length) {
       result.version = versionObj;
     }
 
@@ -137,4 +131,4 @@ class Browser extends NameVersion {
   }
 }
 
-module.exports = Browser;
+export = Browser;

@@ -1,4 +1,5 @@
-const NameVersion = require('./primitive/NameVersion');
+import NameVersion = require('./primitive/NameVersion');
+
 /**
  * @internal
  */
@@ -7,18 +8,16 @@ class Engine extends NameVersion {
    * Get an object with all defined properties
    *
    * @internal
-   *
-   * @return {object|string}
    */
-  toObject() {
-    const result = {};
+  toObject(): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
 
     if (this.name) {
       result.name = this.name;
     }
 
     let versionObj;
-    if (this.version && Object.keys((versionObj = this.version.toObject())).length) {
+    if (this.version && Object.keys((versionObj = this.version.toObject()) as any).length) {
       result.version = versionObj;
     }
 
@@ -26,4 +25,4 @@ class Engine extends NameVersion {
   }
 }
 
-module.exports = Engine;
+export = Engine;

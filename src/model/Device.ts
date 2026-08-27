@@ -1,5 +1,19 @@
-const Base = require('./primitive/Base');
-const Constants = require('../constants');
+import Base = require('./primitive/Base');
+import Constants = require('../constants');
+
+interface DeviceProperties {
+  manufacturer?: string | null;
+  model?: string | null;
+  series?: string | null;
+  carrier?: string | null;
+  identifier?: number | string | null;
+  flag?: string | number;
+  type?: string;
+  subtype?: string;
+  identified?: number;
+  generic?: boolean;
+  hidden?: boolean;
+}
 
 /**
  * Represents a Device
@@ -7,25 +21,24 @@ const Constants = require('../constants');
  * @internal
  */
 class Device extends Base {
+  manufacturer?: string | null;
+  model?: string | null;
+  series?: string | null;
+  carrier?: string | null;
+  identifier?: number | string | null;
+  flag?: string | number | null;
+  type?: string;
+  subtype?: string;
+  identified?: number;
+  generic?: boolean;
+  hidden?: boolean;
+
   /**
    * constructor
    *
-   * @param {object} [properties]
-   * @param {string} [properties.manufacturer]
-   * @param {string} [properties.model]
-   * @param {string} [properties.series]
-   * @param {string} [properties.carrier]
-   * @param {number} [properties.identifier]
-   * @param {string|number} [properties.flag]
-   * @param {string} [properties.type='']
-   * @param {string} [properties.subtype='']
-   * @param {number} [properties.identified=Constants.id.NONE]
-   * @param {boolean} [properties.generic=true]
-   * @param {boolean} [properties.hidden=false]
-   *
    * @internal
    */
-  constructor(properties = {}) {
+  constructor(properties: DeviceProperties = {}) {
     super(
       Object.assign(
         {},
@@ -44,11 +57,9 @@ class Device extends Base {
   /**
    * Set the properties to the default values
    *
-   * @param   {object|null}  properties  An optional object of properties to set after setting it to the default values
-   *
    * @internal
    */
-  reset(properties = null) {
+  reset(properties: DeviceProperties | null = null): void {
     this.manufacturer = null;
     this.model = null;
     this.series = null;
@@ -65,12 +76,11 @@ class Device extends Base {
   /**
    * Identify the manufacturer and model based on a pattern
    *
-   * @param   {RegExp}      pattern   The regular expression that defines the group that matches the model
-   * @param   {string}      subject   The string the regular expression is matched with
-   * @param   {object|null}  defaults  An optional object of properties to set together
-   *
+   * @param   pattern   The regular expression that defines the group that matches the model
+   * @param   subject   The string the regular expression is matched with
+   * @param   defaults  An optional object of properties to set together
    */
-  identifyModel(pattern, subject, defaults = {}) {
+  identifyModel(pattern: RegExp, subject: string, defaults: Record<string, any> = {}): void {
     let match;
     if ((match = subject.match(pattern))) {
       const DeviceModels = require('../data/DeviceModels');
@@ -102,10 +112,9 @@ class Device extends Base {
   /**
    * Declare an positive identification
    *
-   * @param  {object}  properties  An object, the key of an element determines the name of the property
-   *
+   * @param  properties  An object, the key of an element determines the name of the property
    */
-  setIdentification(properties) {
+  setIdentification(properties: DeviceProperties): void {
     this.reset(properties);
     if (this.model) {
       this.generic = false;
@@ -116,28 +125,22 @@ class Device extends Base {
 
   /**
    * Get the name of the carrier in a human readable format
-   *
-   * @return {string}
    */
-  getCarrier() {
+  getCarrier(): string {
     return this.isIdentified() && this.carrier ? this.carrier : '';
   }
 
   /**
    * Get the name of the manufacturer in a human readable format
-   *
-   * @return {string}
    */
-  getManufacturer() {
+  getManufacturer(): string {
     return this.isIdentified() && this.manufacturer ? this.manufacturer : '';
   }
 
   /**
    * Get the name of the model in a human readable format
-   *
-   * @return {string}
    */
-  getModel() {
+  getModel(): string {
     if (this.isIdentified()) {
       return `${this.model ? `${this.model} ` : ''}${this.series || ''}`.trim();
     }
@@ -146,10 +149,8 @@ class Device extends Base {
 
   /**
    * Get the combined name of the manufacturer and model in a human readable format
-   *
-   * @return {string}
    */
-  toString() {
+  toString(): string {
     if (this.hidden) {
       return '';
     }
@@ -167,10 +168,8 @@ class Device extends Base {
 
   /**
    * Check if device information is detected
-   *
-   * @return {boolean}
    */
-  isDetected() {
+  isDetected(): boolean {
     return !!this.type || !!this.model || !!this.manufacturer;
   }
 
@@ -178,11 +177,9 @@ class Device extends Base {
    * Get an object of all defined properties
    *
    * @internal
-   *
-   * @return {object}
    */
-  toObject() {
-    const result = {};
+  toObject(): Record<string, unknown> {
+    const result: Record<string, unknown> = {};
     if (this.type) {
       result.type = this.type;
     }
@@ -209,12 +206,10 @@ class Device extends Base {
    * Evaluate if identified is set
    *
    * @internal
-   *
-   * @return {boolean}
    */
-  isIdentified() {
+  isIdentified(): boolean {
     return typeof this.identified !== 'undefined' && this.identified !== Constants.id.NONE;
   }
 }
 
-module.exports = Device;
+export = Device;

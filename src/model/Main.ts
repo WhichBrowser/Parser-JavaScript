@@ -1,13 +1,20 @@
-const Browser = require('./Browser');
-const Engine = require('./Engine');
-const Os = require('./Os');
-const Device = require('./Device');
-const Constants = require('../constants');
+import Browser = require('./Browser');
+import Engine = require('./Engine');
+import Os = require('./Os');
+import Device = require('./Device');
+import Constants = require('../constants');
 
 /**
  * Main class
  */
 class Main {
+  browser: Browser;
+  engine: Engine;
+  os: Os;
+  device: Device;
+  camouflage: boolean;
+  features: unknown[];
+
   /**
    * Create default objects
    */
@@ -24,37 +31,28 @@ class Main {
    * Check the name of a property and optionally is a specific version
    *
    * @internal
-   *
-   * @param  {...*} args arguments array
-   * @param  {string} args[0]  The name of the property, such as 'browser', 'engine' or 'os'
-   * @param  {string} args[1]  The name of the browser that is checked
-   * @param  {string} [args[2]]  Optional, the operator, must be <, <=, =, >= or >
-   * @param  {number|float|string} [args[3]]   Optional, the value, can be an integer, float or string with a version
-   *                                          number
-   *
-   * @return {boolean}
    */
-  isX(...args) {
+  isX(...args: any[]): boolean {
     const x = args[0];
 
     if (args.length < 2) {
       return false;
     }
 
-    if (!this[x].name) {
+    if (!(this as any)[x].name) {
       return false;
     }
 
-    if (this[x].name !== args[1]) {
+    if ((this as any)[x].name !== args[1]) {
       return false;
     }
 
     if (args.length >= 4) {
-      if (typeof this[x].version === 'undefined' || this[x].version === null) {
+      if (typeof (this as any)[x].version === 'undefined' || (this as any)[x].version === null) {
         return false;
       }
 
-      if (!this[x].version.is(args[2], args[3])) {
+      if (!(this as any)[x].version.is(args[2], args[3])) {
         return false;
       }
     }
@@ -64,79 +62,43 @@ class Main {
 
   /**
    * Check the name of the browser and optionally is a specific version
-   *
-   * @param  {...*} args   arguments array
-   * @param  {string} args[0]   The name of the browser that is checked
-   * @param  {string}  [args[1]] Optional, the operator, must be <, <=, =, >= or >
-   * @param  {number|float|string} [args[2]] Optional, the value, can be an integer, float or string with a version
-   *                                         number
-   *
-   * @return boolean
    */
-  isBrowser(...args) {
+  isBrowser(...args: any[]): boolean {
     args.unshift('browser');
     return this.isX(...args);
   }
 
-  /**
-   * @param  {...*} args   arguments array
-   * @param  {string} args[0]   The name of the rendering engine that is checked
-   * @param  {string}  [args[1]] Optional, the operator, must be <, <=, =, >= or >
-   * @param  {number|float|string}  [args[2]] Optional, the value, can be an integer, float or string with a version number
-   *
-   * @return boolean
-   */
-  isEngine(...args) {
+  isEngine(...args: any[]): boolean {
     args.unshift('engine');
     return this.isX(...args);
   }
 
-  /**
-   * @param  {list} args   arguments array
-   * @param  {string} args[0]   The name of the operating system that is checked
-   * @param  {string}  [args[1]] Optional, the operator, must be <, <=, =, >= or >
-   * @param  {number|float|string}  [args[2]] Optional, the value, can be an integer, float or string with a version number
-   *
-   * @return boolean
-   */
-  isOs(...args) {
+  isOs(...args: any[]): boolean {
     args.unshift('os');
     return this.isX(...args);
   }
 
   /**
    * Check if the detected browser is of the specified type
-   *
-   * @param  {string}  model  The type, or a combination of type and subtype joined with a semicolon.
-   *
-   * @return {boolean}
    */
-  isDevice(model) {
-    return (
-      (this.device.series && this.device.series === model) || (this.device.model && this.device.model === model)
+  isDevice(model: string): boolean {
+    return !!(
+      (this.device.series && this.device.series === model) ||
+      (this.device.model && this.device.model === model)
     );
   }
 
   /**
    * Get the type and subtype, separated by a semicolon (if applicable)
-   *
-   * @return {string}
    */
-  getType() {
+  getType(): string {
     return `${this.device.type}${this.device.subtype ? `:${this.device.subtype}` : ''}`;
   }
 
   /**
    * Check if the detected browser is of the specified type
-   *
-   * @param  {...string} args function arguments
-   * @param  {string} args[0]  The type, or a combination of type and subtype joined with a semicolon.
-   * @param  {string} args[1-inf]  Unlimited optional types, or a combination of type and subtype joined with a
-   *                               semicolon to check
-   *
-   * @return {boolean}
    */
-  isType(...args) {
+  isType(...args: string[]): boolean {
     for (let i = 0; i < args.length; i++) {
       if (args[i].includes(':')) {
         const [type, subtype] = args[i].split(':');
@@ -155,10 +117,8 @@ class Main {
 
   /**
    * Check if the detected browser is a mobile device
-   *
-   * @return {boolean}
    */
-  isMobile() {
+  isMobile(): boolean {
     return this.isType(
       Constants.deviceType.MOBILE,
       Constants.deviceType.TABLET,
@@ -172,10 +132,8 @@ class Main {
 
   /**
    * Check if a browser was detected
-   *
-   * @return {boolean}
    */
-  isDetected() {
+  isDetected(): boolean {
     return this.browser.isDetected() || this.os.isDetected() || this.engine.isDetected() || this.device.isDetected();
   }
 
@@ -183,21 +141,15 @@ class Main {
    * Return the input string prefixed with 'a' or 'an' depending on the first letter of the string
    *
    * @internal
-   *
-   * @param  {string}   str      The string that will be prefixed
-   *
-   * @return {string}
    */
-  static a(str) {
+  static a(str: string): string {
     return `${/^[aeiou]/i.test(str) ? 'an ' : 'a '}${str}`;
   }
 
   /**
    * Get a human readable string of the whole browser identification
-   *
-   * @return {string}
    */
-  toString() {
+  toString(): string {
     const prefix = this.camouflage ? 'an unknown browser that imitates ' : '';
     const browser = this.browser.toString();
     const os = this.os.toString();
@@ -257,14 +209,12 @@ class Main {
 
   /**
    * Get an object of all defined properties
-   *
-   * @return {object}
    */
-  toObject() {
+  toObject(): Record<string, unknown> {
     const properties = ['browser', 'engine', 'os', 'device'];
 
-    const result = properties.reduce((acc, value) => {
-      const temp = this[value].toObject();
+    const result = properties.reduce((acc: Record<string, unknown>, value) => {
+      const temp = (this as any)[value].toObject();
       if (Object.keys(temp).length) {
         acc[value] = temp;
       }
@@ -279,4 +229,4 @@ class Main {
   }
 }
 
-module.exports = Main;
+export = Main;
