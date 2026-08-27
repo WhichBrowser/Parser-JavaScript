@@ -3,7 +3,7 @@ import Camouflage = require('./Analyser/Camouflage');
 import Corrections = require('./Analyser/Corrections');
 import Derive = require('./Analyser/Derive');
 import Header = require('./Analyser/Header');
-import { AnalyserOptions } from './Analyser/AnalyserContext';
+import { AnalyserOptions, AnalyserRootContext } from './Analyser/AnalyserContext';
 
 /**
  * Class that parse the user-agent
@@ -42,11 +42,15 @@ class Analyser {
     if (!this.data) {
       this.data = new Main();
     }
-    Header.analyseHeaders.call(this);
-    Derive.deriveInformation.call(this);
-    Corrections.applyCorrections.call(this);
-    Camouflage.detectCamouflage.call(this);
-    Derive.deriveDeviceSubType.call(this);
+    /* `data` is optional across this instance's lifecycle (unset until setData()/the guard
+     * above runs), but is guaranteed set from here on - TS can't see that through `this` once
+     * it's passed whole to .call(), so it's asserted once here instead of at every call site. */
+    const context = this as AnalyserRootContext;
+    Header.analyseHeaders.call(context);
+    Derive.deriveInformation.call(context);
+    Corrections.applyCorrections.call(context);
+    Camouflage.detectCamouflage.call(context);
+    Derive.deriveDeviceSubType.call(context);
   }
 }
 

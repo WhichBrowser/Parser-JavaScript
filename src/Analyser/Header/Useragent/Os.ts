@@ -10,6 +10,14 @@ import BuildIds = require('../../../data/BuildIds');
 import Manufacturers = require('../../../data/Manufacturers');
 import { AnalyserContext } from '../../AnalyserContext';
 import type UseragentType = require('../../Header/Useragent');
+import type DeviceType = require('../../../constants/deviceType');
+
+interface RemainingOsPattern {
+  name: string;
+  regexp: RegExp[];
+  type?: DeviceType;
+  details?: number;
+}
 
 class Os {
   static detectOperatingSystem(this: AnalyserContext, ua: string): AnalyserContext {
@@ -1222,7 +1230,7 @@ class Os {
   }
 
   static detectWindowsOemManufacturer(this: AnalyserContext, ua: string): void {
-    const manufacturers = {
+    const manufacturers: Record<string, string> = {
       MAAR: 'Acer',
       ASJB: 'Asus',
       ASU2: 'Asus',
@@ -2566,7 +2574,7 @@ class Os {
       return;
     }
 
-    const patterns = [
+    const patterns: RemainingOsPattern[] = [
       { name: 'BeOS', regexp: [/BeOS/iu], type: Constants.deviceType.DESKTOP },
       {
         name: 'Haiku',

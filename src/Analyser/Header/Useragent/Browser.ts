@@ -7,6 +7,12 @@ import DeviceModels = require('../../../data/DeviceModels');
 import Applications = require('../../../data/Applications');
 import { AnalyserContext } from '../../AnalyserContext';
 
+interface ObigoVersion {
+  value: string | number;
+  details?: number;
+  alias?: string;
+}
+
 class Browser {
   static detectBrowser(this: AnalyserContext, ua: string): AnalyserContext {
     /* Detect major browsers */
@@ -1499,18 +1505,18 @@ class Browser {
 
   /* Obigo */
   static detectObigo(this: AnalyserContext, ua: string): void {
-    const processObigoVersion = function (version) {
-      const result = {
+    const processObigoVersion = function (version: string): ObigoVersion {
+      const result: ObigoVersion = {
         value: version,
       };
 
       if (/[0-9.]+/.test(version)) {
-        result['details'] = 2;
+        result.details = 2;
       }
       let match;
       if ((match = /([0-9])[A-Z]/.exec(version))) {
-        result['value'] = Number(match[1]);
-        result['alias'] = version;
+        result.value = Number(match[1]);
+        result.alias = version;
       }
 
       return result;

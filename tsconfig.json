@@ -11,7 +11,13 @@
     "strict": false,
     "skipLibCheck": true,
     "types": ["node"],
-    "isolatedModules": true
+    "isolatedModules": true,
+    "strictFunctionTypes": true,
+    "noImplicitThis": true,
+    "alwaysStrict": true,
+    "useUnknownInCatchVariables": true,
+    "strictBindCallApply": true,
+    "noImplicitAny": true
   },
   "include": ["src/**/*.ts"]
 }

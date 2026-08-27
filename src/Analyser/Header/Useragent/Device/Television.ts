@@ -601,7 +601,7 @@ class Television {
       this.data.device.manufacturer = 'Roku';
       this.data.device.type = Constants.deviceType.TELEVISION;
 
-      const models = {
+      const models: Record<string, string> = {
         2000: 'HD',
         2050: 'XD',
         2100: 'XDS',
@@ -659,7 +659,7 @@ class Television {
       this.data.device.manufacturer = 'Roku';
       this.data.device.type = Constants.deviceType.TELEVISION;
 
-      const models = {
+      const models: Record<string, string | string[]> = {
         '02': '2 XS',
         '03': 'LT',
         '04': '3',
@@ -830,7 +830,7 @@ class Television {
       if (found) {
         this.data.device.identified |= Constants.id.PATTERN;
 
-        const data = {
+        const data: Record<string, string> = {
           '0003D5': 'Advanced Communications',
           '000024': 'Connect AS',
           '000087': 'Hitachi',

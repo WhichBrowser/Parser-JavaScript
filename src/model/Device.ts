@@ -16,7 +16,7 @@ interface DeviceProperties {
   model?: string | null;
   series?: string | null;
   carrier?: string | null;
-  identifier?: number | string | null;
+  identifier?: string | null;
   flag?: Flag;
   type?: string;
   subtype?: string;
@@ -35,7 +35,7 @@ class Device extends Base {
   model?: string | null;
   series?: string | null;
   carrier?: string | null;
-  identifier?: number | string | null;
+  identifier?: string | null;
   flag?: Flag | null;
   type?: string;
   subtype?: string;
