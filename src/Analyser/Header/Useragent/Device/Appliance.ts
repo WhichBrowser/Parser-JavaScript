@@ -1,13 +1,14 @@
-const Constants = require('../../../../constants');
+import Constants = require('../../../../constants');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Appliance {
-  static detectAppliance(ua) {
+  static detectAppliance(this: AnalyserContext, ua: string): void {
     Appliance.detectIOpener.call(this, ua);
     Appliance.detectWebLight.call(this, ua);
   }
 
   /* Netpliance i-Opener */
-  static detectIOpener(ua) {
+  static detectIOpener(this: AnalyserContext, ua: string): void {
     if (/I-Opener [0-9.]+; Netpliance/u.test(ua)) {
       this.data.os.reset();
       this.data.device.setIdentification({
@@ -19,7 +20,7 @@ class Appliance {
   }
 
   /* KOMATSU WebLight */
-  static detectWebLight(ua) {
+  static detectWebLight(this: AnalyserContext, ua: string): void {
     if (/KOMATSU.*WL\//u.test(ua)) {
       this.data.os.reset();
       this.data.device.setIdentification({
@@ -31,4 +32,4 @@ class Appliance {
   }
 }
 
-module.exports = Appliance;
+export = Appliance;

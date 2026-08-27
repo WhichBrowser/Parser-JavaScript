@@ -11,7 +11,8 @@
     "allowJs": true,
     "strict": false,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": ["node"],
+    "isolatedModules": true
   },
   "include": ["src/**/*.ts", "src/**/*.js"]
 }

@@ -1,13 +1,14 @@
-const Constants = require('../../../../constants');
+import Constants = require('../../../../constants');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Phone {
-  static detectPhone(ua) {
+  static detectPhone(this: AnalyserContext, ua: string): void {
     Phone.detectNttTeless.call(this, ua);
     Phone.detectSnom.call(this, ua);
   }
 
   /* NTT Teless */
-  static detectNttTeless(ua) {
+  static detectNttTeless(this: AnalyserContext, ua: string): void {
     if (/Product=NTT\/Teless/iu.test(ua)) {
       this.data.device.manufacturer = 'NTT';
       this.data.device.model = 'Teless';
@@ -18,7 +19,7 @@ class Phone {
   }
 
   /* SNOM */
-  static detectSnom(ua) {
+  static detectSnom(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /snom(.+)-SIP/iu.exec(ua))) {
       this.data.device.manufacturer = 'SNOM';
@@ -30,4 +31,4 @@ class Phone {
   }
 }
 
-module.exports = Phone;
+export = Phone;

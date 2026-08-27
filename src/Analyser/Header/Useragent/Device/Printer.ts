@@ -1,7 +1,8 @@
-const Constants = require('../../../../constants');
+import Constants = require('../../../../constants');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Printer {
-  static detectPrinter(ua) {
+  static detectPrinter(this: AnalyserContext, ua: string): void {
     if (!/(TASKalfa|CanonIJCL|IR-S|PrintSmart|EpsonHello)/iu.test(ua)) {
       return;
     }
@@ -49,4 +50,4 @@ class Printer {
   }
 }
 
-module.exports = Printer;
+export = Printer;

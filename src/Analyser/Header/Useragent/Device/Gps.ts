@@ -1,7 +1,8 @@
-const Constants = require('../../../../constants');
+import Constants = require('../../../../constants');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Gps {
-  static detectGps(ua) {
+  static detectGps(this: AnalyserContext, ua: string): void {
     if (!/Nuvi/iu.test(ua)) {
       return;
     }
@@ -10,7 +11,7 @@ class Gps {
   }
 
   /* Garmin Nuvi */
-  static detectGarmin(ua) {
+  static detectGarmin(this: AnalyserContext, ua: string): void {
     if (/Nuvi/u.test(ua) && /Qtopia/u.test(ua)) {
       this.data.device.setIdentification({
         manufacturer: 'Garmin',
@@ -21,4 +22,4 @@ class Gps {
   }
 }
 
-module.exports = Gps;
+export = Gps;

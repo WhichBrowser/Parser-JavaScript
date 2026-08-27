@@ -1,7 +1,8 @@
-const Constants = require('../../../../constants');
+import Constants = require('../../../../constants');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Signage {
-  static detectSignage(ua) {
+  static detectSignage(this: AnalyserContext, ua: string): void {
     let match;
     if (!/(BrightSign|ADAPI)/iu.test(ua)) {
       return;
@@ -29,4 +30,4 @@ class Signage {
   }
 }
 
-module.exports = Signage;
+export = Signage;

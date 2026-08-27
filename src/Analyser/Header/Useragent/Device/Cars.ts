@@ -1,7 +1,8 @@
-const Constants = require('../../../../constants');
+import Constants = require('../../../../constants');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Cars {
-  static detectCars(ua) {
+  static detectCars(this: AnalyserContext, ua: string): void {
     if (!/Car/iu.test(ua)) {
       return;
     }
@@ -9,7 +10,7 @@ class Cars {
   }
 
   /* Tesla S */
-  static detectTesla(ua) {
+  static detectTesla(this: AnalyserContext, ua: string): void {
     if (/QtCarBrowser/u.test(ua)) {
       this.data.os.reset();
       this.data.device.setIdentification({
@@ -21,4 +22,4 @@ class Cars {
   }
 }
 
-module.exports = Cars;
+export = Cars;

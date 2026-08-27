@@ -1,12 +1,13 @@
-const Constants = require('../../../../constants');
+import Constants = require('../../../../constants');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Tablet {
-  static detectTablet(ua) {
+  static detectTablet(this: AnalyserContext, ua: string): void {
     Tablet.detectWebTab.call(this, ua);
   }
 
   /* WeTab */
-  static detectWebTab(ua) {
+  static detectWebTab(this: AnalyserContext, ua: string): void {
     if (/WeTab-Browser /iu.test(ua)) {
       this.data.device.manufacturer = 'WeTab';
       this.data.device.model = 'WeTab';
@@ -20,4 +21,4 @@ class Tablet {
   }
 }
 
-module.exports = Tablet;
+export = Tablet;
