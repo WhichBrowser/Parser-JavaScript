@@ -1,5 +1,6 @@
 import NameVersion = require('./primitive/NameVersion');
 import Constants = require('../constants');
+import type BrowserType = require('../constants/browserType');
 import Using = require('./Using');
 import Family = require('./Family');
 import Version = require('./Version');
@@ -14,7 +15,7 @@ interface BrowserProperties {
   stock?: boolean;
   hidden?: boolean;
   mode?: string;
-  type?: string;
+  type?: BrowserType | '';
 }
 
 /**
@@ -29,7 +30,7 @@ class Browser extends NameVersion {
   stock?: boolean;
   hidden?: boolean;
   mode?: string;
-  type?: string;
+  type?: BrowserType | '';
 
   /**
    * constructor

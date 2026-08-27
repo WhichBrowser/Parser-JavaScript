@@ -1,4 +1,6 @@
 import Main = require('../model/Main');
+import type EngineType = require('../constants/engineType');
+import type Feature = require('../constants/feature');
 
 /**
  * Shared shape of the `this` context every Analyser tree `static` method is invoked with, via
@@ -30,8 +32,8 @@ export interface AnalyserRootContext extends AnalyserContext {
 
 export interface AnalyserOptions {
   detectBots?: boolean;
-  engine?: number;
-  features?: number;
+  engine?: EngineType;
+  features?: Feature;
   useragent?: string;
   /**
    * cache/cacheExpires/cacheCheckInterval flow through this same options object all the way from

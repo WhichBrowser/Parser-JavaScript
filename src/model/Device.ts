@@ -1,6 +1,7 @@
 import Base = require('./primitive/Base');
 import Constants = require('../constants');
 import type Id = require('../constants/id');
+import type Flag = require('../constants/flag');
 import type DeviceModelsType = require('../data/DeviceModels');
 
 interface IdentifyModelDefaults {
@@ -16,7 +17,7 @@ interface DeviceProperties {
   series?: string | null;
   carrier?: string | null;
   identifier?: number | string | null;
-  flag?: string | number;
+  flag?: Flag;
   type?: string;
   subtype?: string;
   identified?: Id;
@@ -35,7 +36,7 @@ class Device extends Base {
   series?: string | null;
   carrier?: string | null;
   identifier?: number | string | null;
-  flag?: string | number | null;
+  flag?: Flag | null;
   type?: string;
   subtype?: string;
   identified?: Id;
