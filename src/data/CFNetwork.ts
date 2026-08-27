@@ -2,7 +2,7 @@ interface VersionEntry {
   value: string;
 }
 
-const CFNetworks = require('../../data/os-cfnetwork') as {
+const CFNetworks = require('./os-cfnetwork') as {
   CFNetwork: { OSX: Record<string, VersionEntry>; IOS: Record<string, VersionEntry> };
 };
 

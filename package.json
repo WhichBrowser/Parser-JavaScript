@@ -2,23 +2,28 @@
   "name": "which-browser",
   "version": "0.8.0",
   "description": "Browser sniffing tool and UA parser. Browser sniffing gone too far — A useragent parser library for JavaScript",
-  "main": "src/Parser.js",
-  "types": "which-browser.d.ts",
+  "main": "dist/Parser.js",
+  "types": "dist/Parser.d.ts",
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "test": "node -r tsx/cjs ./node_modules/.bin/lab -a @hapi/code -v",
     "test-and-coverage": "nyc node -r tsx/cjs ./node_modules/.bin/lab -a @hapi/code -v --timeout 10000 -l",
-    "build": "node ./node_modules/typescript7/bin/tsc",
+    "build": "node ./node_modules/typescript7/bin/tsc && node ./bin/copy-data.js",
     "typecheck": "node ./node_modules/typescript7/bin/tsc --noEmit",
     "lint": "eslint --quiet .",
+    "prepublishOnly": "npm run build && npm test",
     "update-applications": "node ./bin/update-applications",
     "update-browser-ids": "node ./bin/update-browser-ids",
-    "update-chrome": "node ./bin/update-chrome",
+    "update-chrome": "node -r tsx/cjs ./bin/update-chrome",
     "update-indices": "node ./bin/update-indices",
     "update-models": "node ./bin/update-models",
     "update-profiles": "node ./bin/update-profiles",
-    "update-regexes": "node ./bin/update-regexes",
+    "update-regexes": "node -r tsx/cjs ./bin/update-regexes",
     "update-all": "npm run update-applications && npm run update-browser-ids && npm run update-chrome && npm run update-indices && npm run update-models && npm run update-profiles && npm run update-regexes && npm run format-data",
-    "format-data": "prettier --write \"data/**/*.js\" && eslint --fix data",
+    "format-data": "prettier --write \"src/data/**/*.js\" && eslint --fix \"src/data/**/*.js\"",
     "prepare": "husky"
   },
   "engines": {
@@ -61,7 +66,7 @@
     "yamljs": "^0.3.0"
   },
   "lint-staged": {
-    "*.js": [
+    "*.{js,ts}": [
       "prettier --write",
       "eslint --fix"
     ]

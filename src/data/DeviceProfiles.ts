@@ -12,6 +12,6 @@ class DeviceProfiles {
     return DeviceProfiles.PROFILES[url] || false;
   }
 }
-DeviceProfiles.PROFILES = require('../../data/profiles').PROFILES;
+DeviceProfiles.PROFILES = require('./profiles').PROFILES;
 
 export = DeviceProfiles;

@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 console.log('Updating browser ids...');
-const filepath = path.join(__dirname, '../data/id-android.js');
+const filepath = path.join(__dirname, '../src/data/id-android.js');
 const fileStream = fs.createWriteStream(filepath);
 
 const URL = 'https://api.whichbrowser.net/resources/browser-ids.json';

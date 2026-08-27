@@ -2,11 +2,11 @@
 
 /* eslint-disable */
 
-const DeviceType = require('../src/constants').deviceType;
+const DeviceType = require('../constants').deviceType;
 
-const DeviceSubType = require('../src/constants').deviceSubType;
+const DeviceSubType = require('../constants').deviceSubType;
 
-const Flag = require('../src/constants').flag;
+const Flag = require('../constants').flag;
 
 exports.ANDROID_MODELS = {
   /* Generic identifiers */

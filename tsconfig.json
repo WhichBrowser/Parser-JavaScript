@@ -8,11 +8,10 @@
     "rootDir": "src",
     "declaration": true,
     "esModuleInterop": true,
-    "allowJs": true,
     "strict": false,
     "skipLibCheck": true,
     "types": ["node"],
     "isolatedModules": true
   },
-  "include": ["src/**/*.ts", "src/**/*.js"]
+  "include": ["src/**/*.ts"]
 }

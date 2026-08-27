@@ -40,9 +40,9 @@ const codeQualityRules = {
  * a plain `typescript@6` install satisfies that peer purely for linting; it never touches the
  * actual build. Non-type-checked `recommended` only, to avoid entangling two compiler versions. */
 module.exports = defineConfig([
-  // which-browser.d.ts (hand-written, superseded by a generated dist/Parser.d.ts once the TS
-  // port lands) and any future dist/**/*.d.ts build output are not source to lint.
-  { ignores: ['**/*.d.ts'] },
+  // dist/ (generated build output, otherwise gitignored) is not source to lint - flat config
+  // doesn't read .gitignore automatically, so it needs its own entry here.
+  { ignores: ['dist/**'] },
   js.configs.recommended,
   {
     rules: codeQualityRules,

@@ -1,4 +1,4 @@
-const chromeVersions = require('../../data/browsers-chrome.js') as {
+const chromeVersions = require('./browsers-chrome.js') as {
   DESKTOP: Record<string, string>;
   MOBILE: Record<string, string>;
 };

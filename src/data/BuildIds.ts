@@ -22,7 +22,7 @@ class BuildIds {
   }
 }
 BuildIds.ANDROID_BUILDS = (
-  require('../../data/build-android') as { ANDROID_BUILDS: Record<string, BuildEntry> }
+  require('./build-android') as { ANDROID_BUILDS: Record<string, BuildEntry> }
 ).ANDROID_BUILDS;
 
 export = BuildIds;

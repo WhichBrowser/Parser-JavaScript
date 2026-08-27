@@ -2,7 +2,7 @@
 
 /* eslint-disable */
 
-const DeviceType = require('../src/constants').deviceType;
+const DeviceType = require('../constants').deviceType;
 
 exports.WM_MODELS = {
   DX900: ['Acer', 'Tempo DX900'],

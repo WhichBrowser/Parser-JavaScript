@@ -2,7 +2,7 @@ interface VersionEntry {
   value: string;
 }
 
-const Darwins = require('../../data/os-darwin') as {
+const Darwins = require('./os-darwin') as {
   DARWIN: { OSX: Record<string, VersionEntry>; IOS: Record<string, VersionEntry> };
 };
 

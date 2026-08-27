@@ -11,7 +11,7 @@ class BrowserIds {
   }
 }
 BrowserIds.ANDROID_BROWSERS = (
-  require('../../data/id-android') as { ANDROID_BROWSERS: Record<string, string> }
+  require('./id-android') as { ANDROID_BROWSERS: Record<string, string> }
 ).ANDROID_BROWSERS;
 
 export = BrowserIds;

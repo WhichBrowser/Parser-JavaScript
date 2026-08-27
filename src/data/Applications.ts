@@ -125,13 +125,13 @@ class Applications {
   }
 }
 
-Applications.BOTS = require('../../data/applications-bots').BOTS;
-Applications.BOTS_REGEX = require('../../data/regexes/applications-bots').BOTS_REGEX;
+Applications.BOTS = require('./applications-bots').BOTS;
+Applications.BOTS_REGEX = require('./regexes/applications-bots').BOTS_REGEX;
 
-Applications.BROWSERS = require('../../data/applications-browsers').BROWSERS;
-Applications.BROWSERS_REGEX = require('../../data/regexes/applications-browsers').BROWSERS_REGEX;
+Applications.BROWSERS = require('./applications-browsers').BROWSERS;
+Applications.BROWSERS_REGEX = require('./regexes/applications-browsers').BROWSERS_REGEX;
 
-Applications.OTHERS = require('../../data/applications-others').OTHERS;
-Applications.OTHERS_REGEX = require('../../data/regexes/applications-others').OTHERS_REGEX;
+Applications.OTHERS = require('./applications-others').OTHERS;
+Applications.OTHERS_REGEX = require('./regexes/applications-others').OTHERS_REGEX;
 
 export = Applications;

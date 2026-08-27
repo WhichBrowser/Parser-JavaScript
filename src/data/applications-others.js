@@ -2,9 +2,9 @@
 
 /* eslint-disable */
 
-const DeviceType = require('../src/constants').deviceType;
+const DeviceType = require('../constants').deviceType;
 
-const BrowserType = require('../src/constants').browserType;
+const BrowserType = require('../constants').browserType;
 
 exports.OTHERS = {
   [BrowserType.APP_MEDIAPLAYER]: [

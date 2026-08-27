@@ -15,10 +15,10 @@ class DeviceModels {
 
   static identify(type: string, model: string): Device {
     const modelsName = `${type.toUpperCase()}_MODELS`;
-    DeviceModels[modelsName] = require(`../../data/models-${type}`)[modelsName];
+    DeviceModels[modelsName] = require(`./models-${type}`)[modelsName];
     if (type !== 'blackberry' && type !== 'ios') {
       const indicesName = `${type.toUpperCase()}_INDEX`;
-      DeviceModels[indicesName] = require(`../../data/indices/models-${type}`)[indicesName];
+      DeviceModels[indicesName] = require(`./indices/models-${type}`)[indicesName];
     }
     switch (type) {
       case 'android':
@@ -55,8 +55,8 @@ class DeviceModels {
         return DeviceModels.identifyList(DeviceModels.KDDI_INDEX, DeviceModels.KDDI_MODELS, model);
     }
 
-    DeviceModels.FEATURE_MODELS = require('../../data/models-feature').FEATURE_MODELS;
-    DeviceModels.FEATURE_INDEX = require('../../data/indices/models-feature').FEATURE_INDEX;
+    DeviceModels.FEATURE_MODELS = require('./models-feature').FEATURE_MODELS;
+    DeviceModels.FEATURE_INDEX = require('./indices/models-feature').FEATURE_INDEX;
     return DeviceModels.identifyList(DeviceModels.FEATURE_INDEX, DeviceModels.FEATURE_MODELS, model);
   }
 

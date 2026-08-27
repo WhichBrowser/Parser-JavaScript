@@ -2,7 +2,7 @@ import Constants = require('../constants');
 
 const {
   MANUFACTURERS: { TELEVISION, GENERIC },
-} = require('../../data/manufacturer-names') as {
+} = require('./manufacturer-names') as {
   MANUFACTURERS: { TELEVISION: Record<string, string>; GENERIC: Record<string, string> };
 };
 
