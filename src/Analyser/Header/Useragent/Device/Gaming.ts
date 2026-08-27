@@ -1,7 +1,8 @@
-const Constants = require('../../../../constants');
+import Constants = require('../../../../constants');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Gaming {
-  static detectGaming(ua) {
+  static detectGaming(this: AnalyserContext, ua: string): void {
     if (!/(Nintendo|Nitro|PlayStation|PS[0-9]|Sega|Dreamcast|Xbox)/iu.test(ua)) {
       return;
     }
@@ -14,7 +15,7 @@ class Gaming {
 
   /* Nintendo Wii and DS */
 
-  static detectNintendo(ua) {
+  static detectNintendo(this: AnalyserContext, ua: string): void {
     /* Switch */
 
     if (/Nintendo Switch/u.test(ua)) {
@@ -110,7 +111,7 @@ class Gaming {
 
   /* Sony PlayStation */
 
-  static detectPlaystation(ua) {
+  static detectPlaystation(this: AnalyserContext, ua: string): void {
     /* PlayStation Portable */
 
     if (/PlayStation Portable/u.test(ua)) {
@@ -211,7 +212,7 @@ class Gaming {
 
   /* Microsoft Xbox */
 
-  static detectXbox(ua) {
+  static detectXbox(this: AnalyserContext, ua: string): void {
     /* Xbox One */
 
     if (/Xbox One\)/u.test(ua)) {
@@ -255,7 +256,7 @@ class Gaming {
 
   /* Sega */
 
-  static detectSega(ua) {
+  static detectSega(this: AnalyserContext, ua: string): void {
     /* Sega Saturn */
 
     if (/SEGASATURN/u.test(ua)) {
@@ -282,4 +283,4 @@ class Gaming {
   }
 }
 
-module.exports = Gaming;
+export = Gaming;
