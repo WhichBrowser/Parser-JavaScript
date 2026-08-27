@@ -1,8 +1,9 @@
-const Constants = require('../../../../constants');
-const Manufacturers = require('../../../../data/Manufacturers');
+import Constants = require('../../../../constants');
+import Manufacturers = require('../../../../data/Manufacturers');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Television {
-  static detectTelevision(ua) {
+  static detectTelevision(this: AnalyserContext, ua: string): void {
     /* Detect the type based on some common markers */
     Television.detectGenericTelevision.call(this, ua);
 
@@ -30,7 +31,7 @@ class Television {
 
   /* Generic markers */
 
-  static detectGenericTelevision(ua) {
+  static detectGenericTelevision(this: AnalyserContext, ua: string): void {
     if (/CE-HTML/u.test(ua)) {
       this.data.device.type = Constants.deviceType.TELEVISION;
     }
@@ -46,7 +47,7 @@ class Television {
 
   /* Toshiba */
 
-  static detectToshibaTelevision(ua) {
+  static detectToshibaTelevision(this: AnalyserContext, ua: string): void {
     if (/Toshiba_?TP\//u.test(ua) || /TSBNetTV ?\//u.test(ua)) {
       this.data.device.manufacturer = 'Toshiba';
       this.data.device.series = 'Smart TV';
@@ -65,7 +66,7 @@ class Television {
 
   /* LG */
 
-  static detectLgTelevision(ua) {
+  static detectLgTelevision(this: AnalyserContext, ua: string): void {
     let match;
     if (/(LGSmartTV|LG smartTV)/u.test(ua)) {
       this.data.device.manufacturer = 'LG';
@@ -198,7 +199,7 @@ class Television {
 
   /* Philips */
 
-  static detectPhilipsTelevision(ua) {
+  static detectPhilipsTelevision(this: AnalyserContext, ua: string): void {
     if (/NETTV\//u.test(ua)) {
       this.data.device.manufacturer = 'Philips';
       this.data.device.series = 'Net TV';
@@ -230,7 +231,7 @@ class Television {
 
   /* Sony */
 
-  static detectSonyTelevision(ua) {
+  static detectSonyTelevision(this: AnalyserContext, ua: string): void {
     let match;
     if (/SonyCEBrowser/u.test(ua)) {
       this.data.device.manufacturer = 'Sony';
@@ -288,7 +289,7 @@ class Television {
 
   /* Samsung */
 
-  static detectSamsungTelevision(ua) {
+  static detectSamsungTelevision(this: AnalyserContext, ua: string): void {
     let match;
     if (/(SMART-TV;|SmartHub;)/u.test(ua)) {
       this.data.device.manufacturer = 'Samsung';
@@ -362,7 +363,7 @@ class Television {
 
   /* Sanyo */
 
-  static detectSanyoTelevision(ua) {
+  static detectSanyoTelevision(this: AnalyserContext, ua: string): void {
     if (/Aplix_SANYO_browser/u.test(ua)) {
       this.data.device.manufacturer = 'Sanyo';
       this.data.device.series = 'Internet TV';
@@ -373,7 +374,7 @@ class Television {
 
   /* Sharp */
 
-  static detectSharpTelevision(ua) {
+  static detectSharpTelevision(this: AnalyserContext, ua: string): void {
     if (/(AQUOSBrowser|AQUOS-(AS|DMP))/u.test(ua)) {
       this.data.device.manufacturer = 'Sharp';
       this.data.device.series = 'Aquos TV';
@@ -390,7 +391,7 @@ class Television {
 
   /* Panasonic */
 
-  static detectPanasonicTelevision(ua) {
+  static detectPanasonicTelevision(this: AnalyserContext, ua: string): void {
     if (/Viera/u.test(ua)) {
       let match;
       this.data.device.manufacturer = 'Panasonic';
@@ -421,7 +422,7 @@ class Television {
 
   /* Various set top boxes */
 
-  static detectSettopboxes(ua) {
+  static detectSettopboxes(this: AnalyserContext, ua: string): void {
     if (
       !/(lacleTV|LOEWE|KreaTV|ADB|Mstar|TechniSat|Technicolor|Highway|CiscoBrowser|Sunniwell|Enseo|LocationFreeTV|Winbox|DuneHD|Roku|AppleTV|Apple TV|WebTV|OpenTV|MediStream)/iu.test(
         ua
@@ -731,7 +732,7 @@ class Television {
 
   /* Generic model information */
 
-  static detectGenericTelevisionModels(ua) {
+  static detectGenericTelevisionModels(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /\(([^,(]+),\s*([^,(]+),\s*(?:[Ww]ired|[Ww]ireless)\)/u.exec(ua))) {
       const vendorName = Manufacturers.identify(Constants.deviceType.TELEVISION, match[1]);
@@ -805,7 +806,7 @@ class Television {
 
   /* InettvBrowser model information */
 
-  static detectGenericInettvBrowser(ua) {
+  static detectGenericInettvBrowser(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /(?:DTVNetBrowser|InettvBrowser|Hybridcast)\/[0-9.]+[A-Z]? ?\(/u.exec(ua))) {
       this.data.device.type = Constants.deviceType.TELEVISION;
@@ -880,7 +881,7 @@ class Television {
 
   /* HbbTV model information */
 
-  static detectGenericHbbTV(ua) {
+  static detectGenericHbbTV(this: AnalyserContext, ua: string): void {
     let match;
     if (/((HbbTV|OHTV|SmartTV)\/[0-9.]+|CE-HTML)/iu.test(ua)) {
       this.data.device.type = Constants.deviceType.TELEVISION;
@@ -1105,7 +1106,7 @@ class Television {
 
   /* Try to reformat some of the detected generic models */
 
-  static improveModelsOnDeviceTypeTelevision() {
+  static improveModelsOnDeviceTypeTelevision(this: AnalyserContext): void {
     if (this.data.device.type !== Constants.deviceType.TELEVISION) {
       return;
     }
@@ -1244,4 +1245,4 @@ class Television {
   }
 }
 
-module.exports = Television;
+export = Television;
