@@ -68,3 +68,5 @@ yarn.lock
 
 #dist ES5 folder
 dist
+
+.claude
