@@ -9,6 +9,7 @@ interface OsProperties {
   family?: Family | null;
   edition?: string | null;
   hidden?: boolean;
+  build?: string | null;
 }
 
 /**
@@ -20,6 +21,7 @@ class Os extends NameVersion {
   family?: Family | null;
   edition?: string | null;
   hidden?: boolean;
+  build?: string | null;
 
   /**
    * constructor

@@ -1,13 +1,14 @@
-const Using = require('../../../model/Using');
-const Version = require('../../../model/Version');
-const Family = require('../../../model/Family');
-const Constants = require('../../../constants');
-const Chrome = require('../../../data/Chrome');
-const DeviceModels = require('../../../data/DeviceModels');
-const Applications = require('../../../data/Applications');
+import Using = require('../../../model/Using');
+import Version = require('../../../model/Version');
+import Family = require('../../../model/Family');
+import Constants = require('../../../constants');
+import Chrome = require('../../../data/Chrome');
+import DeviceModels = require('../../../data/DeviceModels');
+import Applications = require('../../../data/Applications');
+import { AnalyserContext } from '../../AnalyserContext';
 
 class Browser {
-  static detectBrowser(ua) {
+  static detectBrowser(this: AnalyserContext, ua: string): AnalyserContext {
     /* Detect major browsers */
     Browser.detectSafari.call(this, ua);
     Browser.detectExplorer.call(this, ua);
@@ -54,7 +55,7 @@ class Browser {
     return this;
   }
 
-  static refineBrowser(ua) {
+  static refineBrowser(this: AnalyserContext, ua: string): AnalyserContext {
     Browser.detectUCEngine.call(this, ua);
     Browser.detectLegacyNetscape.call(this, ua);
 
@@ -63,7 +64,7 @@ class Browser {
 
   /* Safari */
 
-  static detectSafari(ua) {
+  static detectSafari(this: AnalyserContext, ua: string): void {
     if (/Safari/u.test(ua)) {
       let falsepositive = false;
       let match;
@@ -119,7 +120,7 @@ class Browser {
 
   /* Chrome */
 
-  static detectChrome(ua) {
+  static detectChrome(this: AnalyserContext, ua: string): void {
     let match;
     if (/(?:Chrome|CrMo|CriOS)\/[0-9]/u.test(ua) || /Browser\/Chrome[0-9]/u.test(ua)) {
       this.data.browser.name = 'Chrome';
@@ -386,7 +387,7 @@ class Browser {
 
   /* Internet Explorer */
 
-  static detectExplorer(ua) {
+  static detectExplorer(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /\(IE ([0-9.]*)/u.exec(ua))) {
       this.data.browser.name = 'Internet Explorer';
@@ -539,7 +540,7 @@ class Browser {
 
   /* Edge */
 
-  static detectEdge(ua) {
+  static detectEdge(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /Edge\/([0-9]+)/u.exec(ua))) {
       this.data.browser.name = 'Edge';
@@ -573,7 +574,7 @@ class Browser {
 
   /* Opera */
 
-  static detectOpera(ua) {
+  static detectOpera(this: AnalyserContext, ua: string): void {
     if (!/(OPR|OMI|Opera|OPiOS|OPT|Coast|Oupeng|OPRGX|MMS)/iu.test(ua)) {
       return;
     }
@@ -755,7 +756,7 @@ class Browser {
 
   /* Firefox */
 
-  static detectFirefox(ua) {
+  static detectFirefox(this: AnalyserContext, ua: string): void {
     let match;
     if (
       !/(Firefox|Lorentz|GranParadiso|Namoroka|Shiretoko|Minefield|BonEcho|Fennec|Phoenix|Firebird|Minimo|FxiOS|Focus)/iu.test(
@@ -892,7 +893,7 @@ class Browser {
 
   /* Seamonkey */
 
-  static detectSeamonkey(ua) {
+  static detectSeamonkey(this: AnalyserContext, ua: string): void {
     let match;
     if (/SeaMonkey/u.test(ua)) {
       this.data.browser.stock = false;
@@ -914,7 +915,7 @@ class Browser {
 
   /* Netscape */
 
-  static detectLegacyNetscape(ua) {
+  static detectLegacyNetscape(this: AnalyserContext, ua: string): void {
     let match;
     if (this.data.device.type === Constants.deviceType.DESKTOP && this.data.browser.getName() === '') {
       if (!/compatible;/u.test(ua)) {
@@ -941,7 +942,7 @@ class Browser {
     }
   }
 
-  static detectModernNetscape(ua) {
+  static detectModernNetscape(this: AnalyserContext, ua: string): void {
     let match;
     if (/Netscape/u.test(ua)) {
       this.data.browser.stock = false;
@@ -963,7 +964,7 @@ class Browser {
 
   /* Mosaic */
 
-  static detectMosaic(ua) {
+  static detectMosaic(this: AnalyserContext, ua: string): void {
     let match;
     if (!/Mosaic/iu.test(ua)) {
       return;
@@ -1056,7 +1057,7 @@ class Browser {
   }
 
   /* UC Browser */
-  static detectUC(ua) {
+  static detectUC(this: AnalyserContext, ua: string): void {
     let match;
     if (!/(UC|UBrowser)/iu.test(ua)) {
       return;
@@ -1310,7 +1311,7 @@ class Browser {
     }
   }
 
-  static detectUCEngine(ua) {
+  static detectUCEngine(this: AnalyserContext, ua: string): void {
     if (this.data.browser.name) {
       if (this.data.browser.name === 'UC Browser') {
         if (
@@ -1345,7 +1346,7 @@ class Browser {
 
   /* Netfront */
 
-  static detectNetfront(ua) {
+  static detectNetfront(this: AnalyserContext, ua: string): void {
     let match;
     if (!/(CNF|NF|NetFront|NX|Ave|COM2)/iu.test(ua)) {
       return;
@@ -1497,7 +1498,7 @@ class Browser {
   }
 
   /* Obigo */
-  static detectObigo(ua) {
+  static detectObigo(this: AnalyserContext, ua: string): void {
     const processObigoVersion = function (version) {
       const result = {
         value: version,
@@ -1562,7 +1563,7 @@ class Browser {
 
   /* ANT Galio and ANT Fresco */
 
-  static detectAnt(ua) {
+  static detectAnt(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /ANTFresco\/([0-9.]+)/iu.exec(ua))) {
       this.data.browser.name = 'ANT Fresco';
@@ -1579,7 +1580,7 @@ class Browser {
 
   /* Seraphic Sraf */
 
-  static detectSraf(ua) {
+  static detectSraf(this: AnalyserContext, ua: string): void {
     if (/sraf_tv_browser/u.test(ua)) {
       this.data.browser.name = 'Seraphic Sraf';
       this.data.browser.version = null;
@@ -1597,7 +1598,7 @@ class Browser {
 
   /* MachBlue */
 
-  static detectMachBlue(ua) {
+  static detectMachBlue(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /mbxtWebKit\/([0-9.]*)/u.exec(ua))) {
       this.data.os.name = '';
@@ -1617,7 +1618,7 @@ class Browser {
 
   /* Espial */
 
-  static detectEspial(ua) {
+  static detectEspial(this: AnalyserContext, ua: string): void {
     if (/Espial/u.test(ua)) {
       this.data.browser.name = 'Espial';
       this.data.browser.channel = null;
@@ -1648,7 +1649,7 @@ class Browser {
 
   /* Iris */
 
-  static detectIris(ua) {
+  static detectIris(this: AnalyserContext, ua: string): void {
     if (/Iris\//u.test(ua)) {
       this.data.browser.name = 'Iris';
       this.data.browser.hidden = false;
@@ -1682,7 +1683,7 @@ class Browser {
 
   /* Dolfin */
 
-  static detectDolfin(ua) {
+  static detectDolfin(this: AnalyserContext, ua: string): void {
     if (/(Dolfin|Jasmine)/u.test(ua)) {
       this.data.browser.name = 'Dolfin';
       this.data.browser.type = Constants.browserType.BROWSER;
@@ -1699,7 +1700,7 @@ class Browser {
 
   /* WebOS */
 
-  static detectWebOSBrowser(ua) {
+  static detectWebOSBrowser(this: AnalyserContext, ua: string): void {
     if (/wOSBrowser/u.test(ua)) {
       this.data.browser.name = 'webOS Browser';
       this.data.browser.type = Constants.browserType.BROWSER;
@@ -1718,7 +1719,7 @@ class Browser {
 
   /* Sailfish */
 
-  static detectSailfishBrowser(ua) {
+  static detectSailfishBrowser(this: AnalyserContext, ua: string): void {
     if (/Sailfish ?Browser/u.test(ua)) {
       this.data.browser.name = 'Sailfish Browser';
       this.data.browser.stock = true;
@@ -1735,7 +1736,7 @@ class Browser {
 
   /* Silk */
 
-  static detectSilk(ua) {
+  static detectSilk(this: AnalyserContext, ua: string): void {
     if (/Silk/u.test(ua)) {
       if (/Silk-Accelerated/u.test(ua) || !/PlayStation/u.test(ua)) {
         this.data.browser.name = 'Silk';
@@ -1759,7 +1760,7 @@ class Browser {
           this.data.device.type = Constants.deviceType.TABLET;
           this.data.device.identified |= Constants.id.INFER;
 
-          if (this.data.os.name && (this.data.os.name !== 'Android' || this.data.os.name !== 'FireOS')) {
+          if (this.data.os.name) {
             this.data.os.name = 'FireOS';
             this.data.os.family = new Family({ name: 'Android' });
             this.data.os.alias = null;
@@ -1772,7 +1773,7 @@ class Browser {
 
   /* Nokia */
 
-  static detectNokiaBrowser(ua) {
+  static detectNokiaBrowser(this: AnalyserContext, ua: string): void {
     if (!/(BrowserNG|Nokia|OSRE|Ovi|Maemo)/iu.test(ua)) {
       return;
     }
@@ -1904,7 +1905,7 @@ class Browser {
 
   /* Konqueror */
 
-  static detectKonqueror(ua) {
+  static detectKonqueror(this: AnalyserContext, ua: string): void {
     if (/[k|K]onqueror\//u.test(ua)) {
       this.data.browser.name = 'Konqueror';
       this.data.browser.type = Constants.browserType.BROWSER;
@@ -1921,7 +1922,7 @@ class Browser {
 
   /* OmniWeb */
 
-  static detectOmniWeb(ua) {
+  static detectOmniWeb(this: AnalyserContext, ua: string): void {
     if (/OmniWeb/u.test(ua)) {
       this.data.browser.name = 'OmniWeb';
       this.data.browser.type = Constants.browserType.BROWSER;
@@ -1964,7 +1965,7 @@ class Browser {
 
   /* Other browsers */
 
-  static detectDesktopBrowsers(ua) {
+  static detectDesktopBrowsers(this: AnalyserContext, ua: string): void {
     if (!/(WebPositive|WebExplorer|WorldWideweb|Midori|Maxthon|Browse|Flow)/iu.test(ua)) {
       return;
     }
@@ -2090,7 +2091,7 @@ class Browser {
     }
   }
 
-  static detectMobileBrowsers(ua) {
+  static detectMobileBrowsers(this: AnalyserContext, ua: string): void {
     if (
       !/(Huawei|Ninesky|Skyfire|Dolphin|QQ|360|QHBrowser|Mercury|iBrowser|Puffin|MiniB|MxNitro|Sogou|Xiino|Palmscape|WebPro|Vision|MiuiBrowser)/iu.test(
         ua
@@ -2475,7 +2476,7 @@ class Browser {
     }
   }
 
-  static detectTelevisionBrowsers(ua) {
+  static detectTelevisionBrowsers(this: AnalyserContext, ua: string): void {
     if (!/(Roku|LG Browser|NetCast|SonyBrowserCore|Dream|Planetweb)/iu.test(ua)) {
       return;
     }
@@ -2567,7 +2568,7 @@ class Browser {
     }
   }
 
-  static detectRemainingBrowsers(ua) {
+  static detectRemainingBrowsers(this: AnalyserContext, ua: string): void {
     const data = Applications.identifyBrowser(ua);
     if (data) {
       this.data.browser.set(data['browser']);
@@ -2578,7 +2579,7 @@ class Browser {
     }
   }
 
-  static detectWapBrowsers(ua) {
+  static detectWapBrowsers(this: AnalyserContext, ua: string): void {
     if (!/(Dorado|MAUI)/iu.test(ua)) {
       return;
     }
@@ -2611,4 +2612,4 @@ class Browser {
   }
 }
 
-module.exports = Browser;
+export = Browser;

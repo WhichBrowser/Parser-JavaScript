@@ -1,7 +1,8 @@
-const Version = require('../../../model/Version');
+import Version = require('../../../model/Version');
+import { AnalyserContext } from '../../AnalyserContext';
 
 class Engine {
-  static detectEngine(ua) {
+  static detectEngine(this: AnalyserContext, ua: string): AnalyserContext {
     Engine.detectWebkit.call(this, ua);
     Engine.detectKHTML.call(this, ua);
     Engine.detectGecko.call(this, ua);
@@ -15,7 +16,7 @@ class Engine {
   }
 
   /* WebKit */
-  static detectWebkit(ua) {
+  static detectWebkit(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /WebKit\/([0-9.]*)/iu.exec(ua))) {
       this.data.engine.name = 'Webkit';
@@ -39,7 +40,7 @@ class Engine {
   }
 
   /* KHTML */
-  static detectKHTML(ua) {
+  static detectKHTML(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /KHTML\/([0-9.]*)/u.exec(ua))) {
       this.data.engine.name = 'KHTML';
@@ -48,7 +49,7 @@ class Engine {
   }
 
   /* Gecko */
-  static detectGecko(ua) {
+  static detectGecko(this: AnalyserContext, ua: string): void {
     let match;
     if (/Gecko/u.test(ua) && !/like Gecko/iu.test(ua)) {
       this.data.engine.name = 'Gecko';
@@ -59,7 +60,7 @@ class Engine {
   }
 
   /* Servo */
-  static detectServo(ua) {
+  static detectServo(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /Servo\/([0-9.]*)/u.exec(ua))) {
       this.data.engine.name = 'Servo';
@@ -68,7 +69,7 @@ class Engine {
   }
 
   /* Goanna */
-  static detectGoanna(ua) {
+  static detectGoanna(this: AnalyserContext, ua: string): void {
     let match;
     if (/Goanna/u.test(ua)) {
       this.data.engine.name = 'Goanna';
@@ -82,7 +83,7 @@ class Engine {
   }
 
   /* Presto */
-  static detectPresto(ua) {
+  static detectPresto(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /Presto\/([0-9.]*)/u.exec(ua))) {
       this.data.engine.name = 'Presto';
@@ -91,7 +92,7 @@ class Engine {
   }
 
   /* Trident */
-  static detectTrident(ua) {
+  static detectTrident(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /Trident\/([0-9.]*)/u.exec(ua))) {
       this.data.engine.name = 'Trident';
@@ -132,7 +133,7 @@ class Engine {
   }
 
   /* EdgeHTML */
-  static detectEdgeHTMLUseragent(ua) {
+  static detectEdgeHTMLUseragent(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /Edge\/([0-9.]*)/u.exec(ua))) {
       this.data.engine.name = 'EdgeHTML';
@@ -141,7 +142,7 @@ class Engine {
   }
 
   /* Flow */
-  static detectFlow(ua) {
+  static detectFlow(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /EkiohFlow\/([0-9.]*)/u.exec(ua))) {
       this.data.engine.name = 'EkiohFlow';
@@ -150,4 +151,4 @@ class Engine {
   }
 }
 
-module.exports = Engine;
+export = Engine;

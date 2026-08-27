@@ -1,23 +1,24 @@
-const Using = require('../../../model/Using');
-const Version = require('../../../model/Version');
-const Family = require('../../../model/Family');
-const Constants = require('../../../constants');
-const DeviceModels = require('../../../data/DeviceModels');
-const BuildIds = require('../../../data/BuildIds');
-const Applications = require('../../../data/Applications');
+import Using = require('../../../model/Using');
+import Version = require('../../../model/Version');
+import Family = require('../../../model/Family');
+import Constants = require('../../../constants');
+import DeviceModels = require('../../../data/DeviceModels');
+import BuildIds = require('../../../data/BuildIds');
+import Applications = require('../../../data/Applications');
+import { AnalyserContext } from '../../AnalyserContext';
 
 class Application {
-  static detectApplication(ua) {
+  static detectApplication(this: AnalyserContext, ua: string): AnalyserContext {
     /* Detect applications */
     Application.detectSpecificApplications.call(this, ua);
     Application.detectRemainingApplications.call(this, ua);
     return this;
   }
 
-  static detectSpecificApplications(ua) {
+  static detectSpecificApplications(this: AnalyserContext, ua: string): void {
     /* Sony Updatecenter */
     let match;
-    let device;
+    let device: ReturnType<typeof DeviceModels.identify> | undefined;
     if ((match = /^(.*) Build\/.* (?:com.sonyericsson.updatecenter|UpdateCenter)\/[A-Z0-9.]+$/iu.exec(ua))) {
       this.data.browser.name = 'Sony Update Center';
       this.data.browser.version = null;
@@ -456,7 +457,7 @@ class Application {
     }
   }
 
-  static detectRemainingApplications(ua) {
+  static detectRemainingApplications(this: AnalyserContext, ua: string): void {
     const data = Applications.identifyOther(ua);
     if (data) {
       this.data.browser.set(data['browser']);
@@ -467,4 +468,4 @@ class Application {
   }
 }
 
-module.exports = Application;
+export = Application;

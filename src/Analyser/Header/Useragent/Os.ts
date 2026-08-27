@@ -1,16 +1,17 @@
 /* eslint-disable no-useless-escape */
 
-const Family = require('../../../model/Family');
-const Version = require('../../../model/Version');
-const Constants = require('../../../constants');
-const Darwin = require('../../../data/Darwin');
-const CFNetwork = require('../../../data/CFNetwork');
-const DeviceModels = require('../../../data/DeviceModels');
-const BuildIds = require('../../../data/BuildIds');
-const Manufacturers = require('../../../data/Manufacturers');
+import Family = require('../../../model/Family');
+import Version = require('../../../model/Version');
+import Constants = require('../../../constants');
+import Darwin = require('../../../data/Darwin');
+import CFNetwork = require('../../../data/CFNetwork');
+import DeviceModels = require('../../../data/DeviceModels');
+import BuildIds = require('../../../data/BuildIds');
+import Manufacturers = require('../../../data/Manufacturers');
+import { AnalyserContext } from '../../AnalyserContext';
 
 class Os {
-  static detectOperatingSystem(ua) {
+  static detectOperatingSystem(this: AnalyserContext, ua: string): AnalyserContext {
     Os.detectUnix.call(this, ua);
     Os.detectLinux.call(this, ua);
     Os.detectBsd.call(this, ua);
@@ -34,7 +35,7 @@ class Os {
     return this;
   }
 
-  static refineOperatingSystem(ua) {
+  static refineOperatingSystem(this: AnalyserContext, ua: string): AnalyserContext {
     Os.determineAndroidVersionBasedOnBuild.call(this, ua);
 
     return this;
@@ -42,7 +43,7 @@ class Os {
 
   /* Darwin */
 
-  static detectDarwin(ua) {
+  static detectDarwin(this: AnalyserContext, ua: string): void {
     let match;
     let device;
     let version;
@@ -190,7 +191,7 @@ class Os {
 
   /* Android */
 
-  static detectAndroid(ua) {
+  static detectAndroid(this: AnalyserContext, ua: string): void {
     /* Android */
     let falsepositive;
     let match;
@@ -649,7 +650,7 @@ class Os {
     }
   }
 
-  static determineAndroidVersionBasedOnBuild(ua) {
+  static determineAndroidVersionBasedOnBuild(this: AnalyserContext, ua: string): void {
     let match;
     let version;
     if (this.data.isOs('Android')) {
@@ -678,7 +679,7 @@ class Os {
 
   /* Windows */
 
-  static detectWindows(ua) {
+  static detectWindows(this: AnalyserContext, ua: string): void {
     let match;
     let device;
     if (/(Windows|WinNT|WinCE|WinMobile|Win ?[9MX]|Win(16|32))/u.test(ua)) {
@@ -1219,7 +1220,7 @@ class Os {
     }
   }
 
-  static detectWindowsOemManufacturer(ua) {
+  static detectWindowsOemManufacturer(this: AnalyserContext, ua: string): void {
     const manufacturers = {
       MAAR: 'Acer',
       ASJB: 'Asus',
@@ -1273,7 +1274,7 @@ class Os {
 
   /* Jolla Sailfish */
 
-  static detectSailfish(ua) {
+  static detectSailfish(this: AnalyserContext, ua: string): void {
     if (/Sailfish;/u.test(ua)) {
       this.data.os.name = 'Sailfish';
       this.data.os.version = null;
@@ -1298,7 +1299,7 @@ class Os {
 
   /* Bada */
 
-  static detectBada(ua) {
+  static detectBada(this: AnalyserContext, ua: string): void {
     let match;
     let device;
     if (/[b|B]ada/u.test(ua)) {
@@ -1329,7 +1330,7 @@ class Os {
 
   /* Tizen */
 
-  static detectTizen(ua) {
+  static detectTizen(this: AnalyserContext, ua: string): void {
     let match;
     let device;
     if (/Tizen/u.test(ua)) {
@@ -1429,7 +1430,7 @@ class Os {
 
   /* Symbian */
 
-  static detectSymbian(ua) {
+  static detectSymbian(this: AnalyserContext, ua: string): void {
     let match;
     if (!/(EPOC|Series|Symbian|S60|UIQ)/iu.test(ua)) {
       return;
@@ -1557,7 +1558,7 @@ class Os {
     }
   }
 
-  static detectNokiaOs(ua) {
+  static detectNokiaOs(this: AnalyserContext, ua: string): void {
     let match;
     let device;
     if (!/(Series|MeeGo|Maemo|Geos)/iu.test(ua)) {
@@ -1670,7 +1671,7 @@ class Os {
 
   /* WebOS */
 
-  static detectWebos(ua) {
+  static detectWebos(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /(?:web|hpw)OS\/(?:HP webOS )?([0-9.]*)/u.exec(ua))) {
       this.data.os.name = 'webOS';
@@ -1737,7 +1738,7 @@ class Os {
 
   /* Kai OS */
 
-  static detectKaiOS(ua) {
+  static detectKaiOS(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /Kai(OS)?\/([0-9.]+)/i.exec(ua))) {
       this.data.os.reset({
@@ -1750,7 +1751,7 @@ class Os {
 
   /* BlackBerry */
 
-  static detectBlackberry(ua) {
+  static detectBlackberry(this: AnalyserContext, ua: string): void {
     /* BlackBerry OS */
     let match;
     let device;
@@ -1872,7 +1873,7 @@ class Os {
 
   /* Chrome OS */
 
-  static detectChromeos(ua) {
+  static detectChromeos(this: AnalyserContext, ua: string): void {
     /* ChromeCast */
 
     if (/CrKey/u.test(ua) && !/Espial/u.test(ua)) {
@@ -1893,7 +1894,7 @@ class Os {
 
   /* Open TV */
 
-  static detectOpenTV(ua) {
+  static detectOpenTV(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /OpenTV/iu.exec(ua))) {
       this.data.device.type = Constants.deviceType.TELEVISION;
@@ -1921,7 +1922,7 @@ class Os {
 
   /* Qtopia */
 
-  static detectQtopia(ua) {
+  static detectQtopia(this: AnalyserContext, ua: string): void {
     if (/Qtopia/u.test(ua)) {
       this.data.os.name = 'Qtopia';
 
@@ -1934,7 +1935,7 @@ class Os {
 
   /* Unix */
 
-  static detectUnix(ua) {
+  static detectUnix(this: AnalyserContext, ua: string): void {
     if (!/(UNIX|OSF|ULTRIX|HP-UX|SunOS|Solaris|AIX|IRIX|NEWS-OS|GENIX)/iu.test(ua)) {
       return;
     }
@@ -2111,7 +2112,7 @@ class Os {
 
   /* BSD */
 
-  static detectBsd(ua) {
+  static detectBsd(this: AnalyserContext, ua: string): void {
     if (!/(BSD|DragonFly)/iu.test(ua)) {
       return;
     }
@@ -2181,7 +2182,7 @@ class Os {
 
   /* Linux */
 
-  static detectLinux(ua) {
+  static detectLinux(this: AnalyserContext, ua: string): void {
     let match;
     if (/Linux/u.test(ua)) {
       this.data.os.name = 'Linux';
@@ -2450,7 +2451,7 @@ class Os {
 
   /* Brew */
 
-  static detectBrew(ua) {
+  static detectBrew(this: AnalyserContext, ua: string): void {
     let match;
     let device;
     if (/REX; U/iu.test(ua) || /REXL4/iu.test(ua)) {
@@ -2555,7 +2556,7 @@ class Os {
 
   /* Remaining operating systems */
 
-  static detectRemainingOperatingSystems(ua) {
+  static detectRemainingOperatingSystems(this: AnalyserContext, ua: string): void {
     if (
       !/(BeOS|Haiku|AmigaOS|MorphOS|AROS|VMS|RISC|Joli|OS\/2|Inferno|Syllable|Grid|MTK|MRE|MAUI|Nucleus|QNX|VRE|SpreadTrum|ThreadX)/iu.test(
         ua
@@ -2685,4 +2686,4 @@ class Os {
   }
 }
 
-module.exports = Os;
+export = Os;

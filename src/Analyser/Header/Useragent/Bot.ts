@@ -1,8 +1,9 @@
-const Constants = require('../../../constants');
-const Applications = require('../../../data/Applications');
+import Constants = require('../../../constants');
+import Applications = require('../../../data/Applications');
+import { AnalyserContext } from '../../AnalyserContext';
 
 class Bot {
-  static detectBot(ua) {
+  static detectBot(this: AnalyserContext, ua: string): AnalyserContext {
     /* Detect bots based on url in the UA string */
     if (/\+https?:\/\//iu.test(ua)) {
       this.data.browser.reset();
@@ -32,4 +33,4 @@ class Bot {
   }
 }
 
-module.exports = Bot;
+export = Bot;

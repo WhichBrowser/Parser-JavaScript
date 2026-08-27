@@ -1,8 +1,15 @@
-const Version = require('../../../model/Version');
-const UsingClass = require('../../../model/Using');
+import Version = require('../../../model/Version');
+import UsingClass = require('../../../model/Using');
+import { AnalyserContext } from '../../AnalyserContext';
+
+interface UsingItem {
+  name: string;
+  regexp: RegExp;
+  details?: number;
+}
 
 class Using {
-  static detectUsing(ua) {
+  static detectUsing(this: AnalyserContext, ua: string): AnalyserContext {
     if (
       !/(AdobeAIR|Awesomium|Embedded|bsalsa|Canvace|Ekioh|AtomShell|Electron|JavaFX|GFXe|luakit|Titanium|OpenWebKitSharp|Prism|Qt|Reqwireless|RhoSimulator|UWebKit|nw-tests|WebKit2)/iu.test(
         ua
@@ -10,7 +17,7 @@ class Using {
     ) {
       return this;
     }
-    const items = [
+    const items: UsingItem[] = [
       { name: 'AdobeAIR', regexp: /AdobeAIR\/([0-9.]*)/u },
       { name: 'Awesomium', regexp: /Awesomium\/([0-9.]*)/u },
       { name: 'Delphi Embedded Web Browser', regexp: /EmbeddedWB ([0-9.]*)/u },
@@ -56,4 +63,4 @@ class Using {
   }
 }
 
-module.exports = Using;
+export = Using;
