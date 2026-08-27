@@ -16,8 +16,8 @@ class Engine extends NameVersion {
       result.name = this.name;
     }
 
-    let versionObj;
-    if (this.version && Object.keys((versionObj = this.version.toObject()) as any).length) {
+    const versionObj = this.version ? this.version.toObject() : undefined;
+    if (versionObj && (typeof versionObj === 'string' ? versionObj.length : Object.keys(versionObj).length)) {
       result.version = versionObj;
     }
 

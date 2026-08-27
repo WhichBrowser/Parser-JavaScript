@@ -1,5 +1,13 @@
 import Base = require('./primitive/Base');
 import Constants = require('../constants');
+import type DeviceModelsType = require('../data/DeviceModels');
+
+interface IdentifyModelDefaults {
+  manufacturer?: string;
+  model?: string | ((model: string) => string);
+  carrier?: string;
+  type?: string;
+}
 
 interface DeviceProperties {
   manufacturer?: string | null;
@@ -80,11 +88,11 @@ class Device extends Base {
    * @param   subject   The string the regular expression is matched with
    * @param   defaults  An optional object of properties to set together
    */
-  identifyModel(pattern: RegExp, subject: string, defaults: Record<string, any> = {}): void {
+  identifyModel(pattern: RegExp, subject: string, defaults: IdentifyModelDefaults = {}): void {
     let match;
     if ((match = subject.match(pattern))) {
-      const DeviceModels = require('../data/DeviceModels');
-      this.manufacturer = defaults['manufacturer'] || null;
+      const DeviceModels: typeof DeviceModelsType = require('../data/DeviceModels');
+      this.manufacturer = defaults.manufacturer || null;
       this.model = DeviceModels.cleanup(match[1]);
       this.identifier = match[0].replace(
         / (Mozilla|Opera|Obigo|AU.Browser|UP.Browser|Build|Java|PPC|AU-MIC.*)$/giu,

@@ -32,27 +32,25 @@ class Main {
    *
    * @internal
    */
-  isX(...args: any[]): boolean {
-    const x = args[0];
-
-    if (args.length < 2) {
+  isX(x: 'browser' | 'engine' | 'os', name?: string, operator?: string, version?: number | string): boolean {
+    if (typeof name === 'undefined') {
       return false;
     }
 
-    if (!(this as any)[x].name) {
+    if (!this[x].name) {
       return false;
     }
 
-    if ((this as any)[x].name !== args[1]) {
+    if (this[x].name !== name) {
       return false;
     }
 
-    if (args.length >= 4) {
-      if (typeof (this as any)[x].version === 'undefined' || (this as any)[x].version === null) {
+    if (typeof operator !== 'undefined' && typeof version !== 'undefined') {
+      if (typeof this[x].version === 'undefined' || this[x].version === null) {
         return false;
       }
 
-      if (!(this as any)[x].version.is(args[2], args[3])) {
+      if (!this[x].version.is(operator, version)) {
         return false;
       }
     }
@@ -63,19 +61,16 @@ class Main {
   /**
    * Check the name of the browser and optionally is a specific version
    */
-  isBrowser(...args: any[]): boolean {
-    args.unshift('browser');
-    return this.isX(...args);
+  isBrowser(name?: string, operator?: string, version?: number | string): boolean {
+    return this.isX('browser', name, operator, version);
   }
 
-  isEngine(...args: any[]): boolean {
-    args.unshift('engine');
-    return this.isX(...args);
+  isEngine(name?: string, operator?: string, version?: number | string): boolean {
+    return this.isX('engine', name, operator, version);
   }
 
-  isOs(...args: any[]): boolean {
-    args.unshift('os');
-    return this.isX(...args);
+  isOs(name?: string, operator?: string, version?: number | string): boolean {
+    return this.isX('os', name, operator, version);
   }
 
   /**
@@ -211,10 +206,10 @@ class Main {
    * Get an object of all defined properties
    */
   toObject(): Record<string, unknown> {
-    const properties = ['browser', 'engine', 'os', 'device'];
+    const properties: Array<'browser' | 'engine' | 'os' | 'device'> = ['browser', 'engine', 'os', 'device'];
 
     const result = properties.reduce((acc: Record<string, unknown>, value) => {
-      const temp = (this as any)[value].toObject();
+      const temp = this[value].toObject();
       if (Object.keys(temp).length) {
         acc[value] = temp;
       }

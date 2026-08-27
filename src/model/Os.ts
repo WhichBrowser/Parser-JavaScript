@@ -102,8 +102,8 @@ class Os extends NameVersion {
     if (this.edition) {
       result.edition = this.edition;
     }
-    let versionObj;
-    if (this.version && Object.keys((versionObj = this.version.toObject()) as any).length) {
+    const versionObj = this.version ? this.version.toObject() : undefined;
+    if (versionObj && (typeof versionObj === 'string' ? versionObj.length : Object.keys(versionObj).length)) {
       result.version = versionObj;
     }
     return result;

@@ -154,7 +154,7 @@ class DeviceModels {
       generic: false,
     });
     const keys = [`@${model.substring(0, 2).toUpperCase()}`, '@'];
-    let pattern: any = null;
+    let pattern: string | null = null;
     let match: any = null;
     for (const key of keys) {
       if (index[key]) {

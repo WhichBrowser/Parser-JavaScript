@@ -1,6 +1,16 @@
 import Base = require('./Base');
 import Version = require('../Version');
 
+interface IdentifyVersionDefaults {
+  value?: string | number;
+  hidden?: boolean;
+  nickname?: string;
+  alias?: string;
+  details?: number | null;
+  builds?: boolean;
+  type?: 'underscore' | 'legacy';
+}
+
 /**
  * Class representing a NameVersion.
  * @extends Base
@@ -29,9 +39,9 @@ class NameVersion extends Base {
    * @param   subject   The string the regular expression is matched with
    * @param   defaults  An optional array of properties to set together with the value
    */
-  identifyVersion(pattern: RegExp, subject: string, defaults: Record<string, any> = {}): void {
+  identifyVersion(pattern: RegExp, subject: string, defaults: IdentifyVersionDefaults = {}): void {
     let match;
-    let version;
+    let version: string;
     if ((match = pattern.exec(subject)) !== null) {
       version = match[1];
 
