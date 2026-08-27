@@ -1,8 +1,9 @@
-const Constants = require('../../../../constants');
-const Version = require('../../../../model/Version');
+import Constants = require('../../../../constants');
+import Version = require('../../../../model/Version');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Media {
-  static detectMedia(ua) {
+  static detectMedia(this: AnalyserContext, ua: string): void {
     if (!/(Archos|Zune|Walkman)/iu.test(ua)) {
       return;
     }
@@ -12,7 +13,7 @@ class Media {
   }
 
   /* Archos Generation 4, 5 and 6 */
-  static detectArchos(ua) {
+  static detectArchos(this: AnalyserContext, ua: string): void {
     let match;
     /* Generation 4 */
     if ((match = /Archos A([67]04)WIFI\//u.exec(ua))) {
@@ -68,7 +69,7 @@ class Media {
   }
 
   /* Microsoft Zune */
-  static detectZune(ua) {
+  static detectZune(this: AnalyserContext, ua: string): void {
     if (/Microsoft ZuneHD/u.test(ua)) {
       this.data.os.reset();
       this.data.device.setIdentification({
@@ -80,7 +81,7 @@ class Media {
   }
 
   /* Sony Walkman */
-  static detectWalkman(ua) {
+  static detectWalkman(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /Walkman\/(NW-[A-Z0-9]+)/u.exec(ua))) {
       this.data.device.setIdentification({
@@ -92,4 +93,4 @@ class Media {
   }
 }
 
-module.exports = Media;
+export = Media;

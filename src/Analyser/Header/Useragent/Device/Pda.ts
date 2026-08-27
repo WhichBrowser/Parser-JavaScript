@@ -1,10 +1,11 @@
-const Constants = require('../../../../constants');
-const Version = require('../../../../model/Version');
-const Family = require('../../../../model/Family');
-const DeviceModels = require('../../../../data/DeviceModels');
+import Constants = require('../../../../constants');
+import Version = require('../../../../model/Version');
+import Family = require('../../../../model/Family');
+import DeviceModels = require('../../../../data/DeviceModels');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Pda {
-  static detectPda(ua) {
+  static detectPda(this: AnalyserContext, ua: string): void {
     if (!/(CASIO|Palm|Psion|pdQ|COM|airboard|sharp|pda|POCKET-E|OASYS|NTT\/PI)/iu.test(ua)) {
       return;
     }
@@ -21,7 +22,7 @@ class Pda {
   }
 
   /* Casio */
-  static detectCasio(ua) {
+  static detectCasio(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /Product=CASIO\/([^);]+)[);]/iu.exec(ua))) {
       this.data.device.manufacturer = 'Casio';
@@ -38,7 +39,7 @@ class Pda {
   }
 
   /* Palm */
-  static detectPalm(ua) {
+  static detectPalm(this: AnalyserContext, ua: string): void {
     let match;
     let device;
     if ((match = /PalmOS/iu.exec(ua))) {
@@ -97,7 +98,7 @@ class Pda {
   }
 
   /* PSION */
-  static detectPsion(ua) {
+  static detectPsion(this: AnalyserContext, ua: string): void {
     let match;
     if (/Psion Cpw\//iu.test(ua)) {
       this.data.browser.name = 'WAP Browser';
@@ -125,7 +126,7 @@ class Pda {
   }
 
   /* Sony Mylo */
-  static detectSonyMylo(ua) {
+  static detectSonyMylo(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /SONY\/COM([0-9])/iu.exec(ua))) {
       this.data.device.manufacturer = 'Sony';
@@ -140,7 +141,7 @@ class Pda {
   }
 
   /* Sony Airboard */
-  static detectSonyAirboard(ua) {
+  static detectSonyAirboard(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /SONY\/airboard\/IDT-([A-Z0-9]+)/iu.exec(ua))) {
       this.data.device.manufacturer = 'Sony';
@@ -157,7 +158,7 @@ class Pda {
   }
 
   /* Sharp Zaurus */
-  static detectSharpZaurus(ua) {
+  static detectSharpZaurus(this: AnalyserContext, ua: string): void {
     let match;
     if (/sharp pda browser\/([0-9.]+)/iu.test(ua)) {
       this.data.device.manufacturer = 'Sharp';
@@ -179,7 +180,7 @@ class Pda {
   }
 
   /* Sharp Shoin (Word Processor) */
-  static detectSharpShoin(ua) {
+  static detectSharpShoin(this: AnalyserContext, ua: string): void {
     let match;
     if (/sharp wd browser\/([0-9.]+)/iu.test(ua)) {
       this.data.device.manufacturer = 'Sharp';
@@ -194,7 +195,7 @@ class Pda {
   }
 
   /* Panasonic POCKET・E */
-  static detectPanasonicPocketE(ua) {
+  static detectPanasonicPocketE(this: AnalyserContext, ua: string): void {
     if (/Product=Panasonic\/POCKET-E/iu.test(ua)) {
       this.data.device.manufacturer = 'Panasonic';
       this.data.device.model = 'POCKET・E';
@@ -205,7 +206,7 @@ class Pda {
   }
 
   /* Fujitsu OASYS */
-  static detectFujitsuOasys(ua) {
+  static detectFujitsuOasys(this: AnalyserContext, ua: string): void {
     if (/Fujitsu; OASYS/iu.test(ua)) {
       this.data.device.manufacturer = 'Fujitsu';
       this.data.device.model = 'OASYS';
@@ -221,7 +222,7 @@ class Pda {
   }
 
   /* PetitWeb */
-  static detectNttPetitWeb(ua) {
+  static detectNttPetitWeb(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /Product=NTT\/(PI-[0-9]+)/iu.exec(ua))) {
       this.data.device.manufacturer = 'NTT';
@@ -233,4 +234,4 @@ class Pda {
   }
 }
 
-module.exports = Pda;
+export = Pda;

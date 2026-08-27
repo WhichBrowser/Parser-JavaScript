@@ -1,7 +1,8 @@
-const Constants = require('../../../../constants');
+import Constants = require('../../../../constants');
+import { AnalyserContext } from '../../../AnalyserContext';
 
 class Ereader {
-  static detectEreader(ua) {
+  static detectEreader(this: AnalyserContext, ua: string): void {
     if (!/(Kindle|Nook|Bookeen|Kobo|EBRD|PocketBook|Iriver)/iu.test(ua)) {
       return;
     }
@@ -17,7 +18,7 @@ class Ereader {
 
   /* Amazon Kindle */
 
-  static detectKindle(ua) {
+  static detectKindle(this: AnalyserContext, ua: string): void {
     if (/Kindle/u.test(ua) && !/Fire/u.test(ua)) {
       this.data.os.reset();
       this.data.device.setIdentification({
@@ -49,7 +50,7 @@ class Ereader {
 
   /* Barnes & Noble Nook */
 
-  static detectNook(ua) {
+  static detectNook(this: AnalyserContext, ua: string): void {
     if (/nook browser/u.test(ua)) {
       this.data.os.reset({ name: 'Android' });
       this.data.device.setIdentification({
@@ -62,7 +63,7 @@ class Ereader {
 
   /* Bookeen */
 
-  static detectBookeen(ua) {
+  static detectBookeen(this: AnalyserContext, ua: string): void {
     if (/bookeen\/cybook/u.test(ua)) {
       this.data.os.reset();
       this.data.device.setIdentification({
@@ -75,7 +76,7 @@ class Ereader {
 
   /* Kobo */
 
-  static detectKobo(ua) {
+  static detectKobo(this: AnalyserContext, ua: string): void {
     if (/Kobo (eReader|Touch)/u.test(ua)) {
       this.data.os.reset();
       this.data.device.setIdentification({
@@ -88,7 +89,7 @@ class Ereader {
 
   /* Sony Reader */
 
-  static detectSonyreader(ua) {
+  static detectSonyreader(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /EBRD([0-9]+)/u.exec(ua))) {
       let model = null;
@@ -120,7 +121,7 @@ class Ereader {
 
   /* PocketBook */
 
-  static detectPocketbook(ua) {
+  static detectPocketbook(this: AnalyserContext, ua: string): void {
     let match;
     if ((match = /PocketBook\/([0-9]+)/u.exec(ua))) {
       let model = null;
@@ -178,7 +179,7 @@ class Ereader {
 
   /* iRiver */
 
-  static detectIriver(ua) {
+  static detectIriver(this: AnalyserContext, ua: string): void {
     if (/Iriver ;/u.test(ua)) {
       this.data.os.reset();
       this.data.device.setIdentification({
@@ -196,4 +197,4 @@ class Ereader {
   }
 }
 
-module.exports = Ereader;
+export = Ereader;
