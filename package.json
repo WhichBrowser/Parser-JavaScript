@@ -5,8 +5,10 @@
   "main": "src/Parser.js",
   "types": "which-browser.d.ts",
   "scripts": {
-    "test": "lab -a @hapi/code -v",
-    "test-and-coverage": "nyc lab -a @hapi/code -v --timeout 10000 -l",
+    "test": "node -r tsx/cjs ./node_modules/.bin/lab -a @hapi/code -v",
+    "test-and-coverage": "nyc node -r tsx/cjs ./node_modules/.bin/lab -a @hapi/code -v --timeout 10000 -l",
+    "build": "node ./node_modules/typescript7/bin/tsc",
+    "typecheck": "node ./node_modules/typescript7/bin/tsc --noEmit",
     "lint": "eslint --quiet .",
     "update-applications": "node ./bin/update-applications",
     "update-browser-ids": "node ./bin/update-browser-ids",
@@ -42,6 +44,7 @@
     "@eslint/js": "^10.0.1",
     "@hapi/code": "^9.0.3",
     "@hapi/lab": "^26.0.1",
+    "@types/node": "^26.4.0",
     "eslint": "^10.9.1",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.6",
@@ -51,6 +54,10 @@
     "nyc": "^18.0.0",
     "prettier": "^3.9.6",
     "sinon": "^22.1.0",
+    "tsx": "^4.23.12",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.68.0",
+    "typescript7": "npm:typescript@^7.0.2",
     "yamljs": "^0.3.0"
   },
   "lint-staged": {
@@ -63,5 +70,8 @@
     "singleQuote": true,
     "printWidth": 117,
     "trailingComma": "es5"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }

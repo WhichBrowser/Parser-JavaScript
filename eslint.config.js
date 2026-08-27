@@ -1,4 +1,6 @@
+const { defineConfig } = require('eslint/config');
 const js = require('@eslint/js');
+const tseslint = require('typescript-eslint');
 const prettierRecommended = require('eslint-plugin-prettier/recommended');
 const globals = require('globals');
 
@@ -31,7 +33,16 @@ const codeQualityRules = {
   'prefer-spread': 2,
 };
 
-module.exports = [
+/* @typescript-eslint doesn't support TypeScript 7 (the project's real compiler, used for
+ * `npm run build`/`typecheck` via the `typescript7` alias) yet — its `typescript` peer range is
+ * `>=4.8.4 <6.1.0`. Per the TS team's own side-by-side guidance
+ * (https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0),
+ * a plain `typescript@6` install satisfies that peer purely for linting; it never touches the
+ * actual build. Non-type-checked `recommended` only, to avoid entangling two compiler versions. */
+module.exports = defineConfig([
+  // which-browser.d.ts (hand-written, superseded by a generated dist/Parser.d.ts once the TS
+  // port lands) and any future dist/**/*.d.ts build output are not source to lint.
+  { ignores: ['**/*.d.ts'] },
   js.configs.recommended,
   {
     rules: codeQualityRules,
@@ -51,4 +62,8 @@ module.exports = [
       'no-useless-assignment': 0,
     },
   },
-];
+  {
+    files: ['**/*.ts'],
+    extends: [tseslint.configs.recommended],
+  },
+]);
