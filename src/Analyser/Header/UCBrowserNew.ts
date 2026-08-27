@@ -1,9 +1,12 @@
-const DeviceModels = require('../../data/DeviceModels');
-const Family = require('../../model/Family');
-const Version = require('../../model/Version');
+import DeviceModels = require('../../data/DeviceModels');
+import Family = require('../../model/Family');
+import Version = require('../../model/Version');
+import Main = require('../../model/Main');
 
 class UCBrowserNew {
-  constructor(header, data) {
+  data: Main;
+
+  constructor(header: string, data: Main) {
     this.data = data;
     let match;
     let device;
@@ -131,7 +134,7 @@ class UCBrowserNew {
     }
   }
 
-  identifyBasedOnModel(model) {
+  identifyBasedOnModel(model: string): boolean | undefined {
     model = model.replace(/^Nokia/iu, '');
 
     let device = DeviceModels.identify('symbian', model);
@@ -191,4 +194,4 @@ class UCBrowserNew {
   }
 }
 
-module.exports = UCBrowserNew;
+export = UCBrowserNew;

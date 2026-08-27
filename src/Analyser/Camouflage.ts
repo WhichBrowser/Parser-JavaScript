@@ -1,10 +1,11 @@
-const Constants = require('../constants');
-const DeviceModels = require('../data/DeviceModels');
-const Version = require('../model/Version');
-const Header = require('../Analyser/Header');
+import Constants = require('../constants');
+import DeviceModels = require('../data/DeviceModels');
+import Version = require('../model/Version');
+import Header = require('./Header');
+import { AnalyserContext, AnalyserRootContext } from './AnalyserContext';
 
 class Camouflage {
-  static detectCamouflage() {
+  static detectCamouflage(this: AnalyserRootContext): AnalyserRootContext {
     let ua;
     if ((ua = Header.getHeader.call(this, 'User-Agent'))) {
       Camouflage.detectCamouflagedAndroidBrowser.call(this, ua);
@@ -24,7 +25,7 @@ class Camouflage {
     return this;
   }
 
-  static detectCamouflagedAndroidBrowser(ua) {
+  static detectCamouflagedAndroidBrowser(this: AnalyserContext, ua: string): AnalyserContext {
     let match;
     let device;
 
@@ -65,7 +66,7 @@ class Camouflage {
     return this;
   }
 
-  static detectCamouflagedAndroidAsusBrowser(ua) {
+  static detectCamouflagedAndroidAsusBrowser(this: AnalyserContext, ua: string): AnalyserContext {
     if (/Linux Ventana; [a-z]{2}(?:-[a-z]{2})?; (.+) Build/u.test(ua)) {
       this.data.browser.name = 'Android Browser';
       this.data.browser.version = null;
@@ -78,7 +79,7 @@ class Camouflage {
     return this;
   }
 
-  static detectCamouflagedAsSafari(ua) {
+  static detectCamouflagedAsSafari(this: AnalyserContext, ua: string): AnalyserContext {
     if (this.data.isBrowser('Safari') && !/Darwin/u.test(ua)) {
       if (this.data.isOs('iOS') && !/^Mozilla/u.test(ua)) {
         this.data.features.push('noMozillaPrefix');
@@ -93,7 +94,7 @@ class Camouflage {
     return this;
   }
 
-  static detectCamouflagedAsChrome(ua) {
+  static detectCamouflagedAsChrome(this: AnalyserContext, ua: string): AnalyserContext {
     if (this.data.isBrowser('Chrome')) {
       if (
         /(?:Chrome|CrMo|CriOS)\//u.test(ua) &&
@@ -106,7 +107,7 @@ class Camouflage {
     return this;
   }
 
-  static detectCamouflagedUCBrowser(ua) {
+  static detectCamouflagedUCBrowser(this: AnalyserContext, ua: string): AnalyserContext {
     if (ua === 'Mozilla/5.0 (X11; U; Linux i686; zh-CN; rv:1.2.3.4) Gecko/') {
       if (!this.data.isBrowser('UC Browser')) {
         this.data.browser.name = 'UC Browser';
@@ -132,10 +133,10 @@ class Camouflage {
     return this;
   }
 
-  static detectCamouflagedBasedOnEngines() {
+  static detectCamouflagedBasedOnEngines(this: AnalyserContext): AnalyserContext {
     if (this.data.engine.name && this.data.browser.mode !== 'proxy') {
       /* If it claims not to be Trident, but it is probably Trident running camouflage mode */
-      if (this.options.engine & Constants.engineType.TRIDENT) {
+      if (this.options.engine && this.options.engine & Constants.engineType.TRIDENT) {
         this.data.features.push('trident');
         if (this.data.engine.name && this.data.engine.name !== 'Trident') {
           this.data.camouflage =
@@ -144,7 +145,7 @@ class Camouflage {
         }
       }
       /* If it claims not to be Opera, but it is probably Opera running camouflage mode */
-      if (this.options.engine & Constants.engineType.PRESTO) {
+      if (this.options.engine && this.options.engine & Constants.engineType.PRESTO) {
         this.data.features.push('presto');
         if (this.data.engine.name && this.data.engine.name !== 'Presto') {
           this.data.camouflage = true;
@@ -154,7 +155,7 @@ class Camouflage {
         }
       }
       /* If it claims not to be Gecko, but it is probably Gecko running camouflage mode */
-      if (this.options.engine & Constants.engineType.GECKO) {
+      if (this.options.engine && this.options.engine & Constants.engineType.GECKO) {
         this.data.features.push('gecko');
         if (this.data.engine.name && this.data.engine.name !== 'Gecko') {
           this.data.camouflage = true;
@@ -164,7 +165,7 @@ class Camouflage {
         }
       }
       /* If it claims not to be Webkit, but it is probably Webkit running camouflage mode */
-      if (this.options.engine & Constants.engineType.WEBKIT) {
+      if (this.options.engine && this.options.engine & Constants.engineType.WEBKIT) {
         this.data.features.push('webkit');
         if (this.data.engine.name && this.data.engine.name !== 'Blink' && this.data.engine.name !== 'Webkit') {
           this.data.camouflage = true;
@@ -199,11 +200,11 @@ class Camouflage {
           this.data.camouflage = false;
         }
         /* Firefox 48+ support certain Webkit features */
-        if (this.options.engine & Constants.engineType.GECKO) {
+        if (this.options.engine && this.options.engine & Constants.engineType.GECKO) {
           this.data.camouflage = false;
         }
       }
-      if (this.options.engine & Constants.engineType.CHROMIUM) {
+      if (this.options.engine && this.options.engine & Constants.engineType.CHROMIUM) {
         this.data.features.push('chrome');
         if (
           this.data.engine.name &&
@@ -215,7 +216,11 @@ class Camouflage {
         }
       }
       /* If it claims to be Safari and uses V8, it is probably an Android device running camouflage mode */
-      if (this.data.engine.name === 'Webkit' && this.options.engine & Constants.engineType.V8) {
+      if (
+        this.data.engine.name === 'Webkit' &&
+        this.options.engine &&
+        this.options.engine & Constants.engineType.V8
+      ) {
         this.data.features.push('v8');
         if (this.data.browser.name && this.data.browser.name === 'Safari') {
           this.data.camouflage = true;
@@ -225,7 +230,7 @@ class Camouflage {
     return this;
   }
 
-  static detectCamouflagedBasedOnFeatures() {
+  static detectCamouflagedBasedOnFeatures(this: AnalyserContext): AnalyserContext {
     if (this.data.browser.name && this.data.os.name) {
       if (
         this.data.os.name === 'iOS' &&
@@ -233,33 +238,61 @@ class Camouflage {
         this.data.browser.name !== 'UC Browser' &&
         this.data.os.version
       ) {
-        if (this.data.os.version.toFloat() < 4.0 && this.options.features & Constants.feature.SANDBOX) {
+        if (
+          this.data.os.version.toFloat() < 4.0 &&
+          this.options.features &&
+          this.options.features & Constants.feature.SANDBOX
+        ) {
           this.data.features.push('foundSandbox');
           this.data.camouflage = true;
         }
-        if (this.data.os.version.toFloat() < 4.2 && this.options.features & Constants.feature.WEBSOCKET) {
+        if (
+          this.data.os.version.toFloat() < 4.2 &&
+          this.options.features &&
+          this.options.features & Constants.feature.WEBSOCKET
+        ) {
           this.data.features.push('foundSockets');
           this.data.camouflage = true;
         }
-        if (this.data.os.version.toFloat() < 5.0 && this.options.features & Constants.feature.WORKER) {
+        if (
+          this.data.os.version.toFloat() < 5.0 &&
+          this.options.features &&
+          this.options.features & Constants.feature.WORKER
+        ) {
           this.data.features.push('foundWorker');
           this.data.camouflage = true;
         }
       }
       if (this.data.os.name !== 'iOS' && this.data.browser.name === 'Safari' && this.data.browser.version) {
-        if (this.data.browser.version.toFloat() < 4.0 && this.options.features & Constants.feature.APPCACHE) {
+        if (
+          this.data.browser.version.toFloat() < 4.0 &&
+          this.options.features &&
+          this.options.features & Constants.feature.APPCACHE
+        ) {
           this.data.features.push('foundAppCache');
           this.data.camouflage = true;
         }
-        if (this.data.browser.version.toFloat() < 4.1 && this.options.features & Constants.feature.HISTORY) {
+        if (
+          this.data.browser.version.toFloat() < 4.1 &&
+          this.options.features &&
+          this.options.features & Constants.feature.HISTORY
+        ) {
           this.data.features.push('foundHistory');
           this.data.camouflage = true;
         }
-        if (this.data.browser.version.toFloat() < 5.1 && this.options.features & Constants.feature.FULLSCREEN) {
+        if (
+          this.data.browser.version.toFloat() < 5.1 &&
+          this.options.features &&
+          this.options.features & Constants.feature.FULLSCREEN
+        ) {
           this.data.features.push('foundFullscreen');
           this.data.camouflage = true;
         }
-        if (this.data.browser.version.toFloat() < 5.2 && this.options.features & Constants.feature.FILEREADER) {
+        if (
+          this.data.browser.version.toFloat() < 5.2 &&
+          this.options.features &&
+          this.options.features & Constants.feature.FILEREADER
+        ) {
           this.data.features.push('foundFileReader');
           this.data.camouflage = true;
         }
@@ -269,4 +302,4 @@ class Camouflage {
   }
 }
 
-module.exports = Camouflage;
+export = Camouflage;

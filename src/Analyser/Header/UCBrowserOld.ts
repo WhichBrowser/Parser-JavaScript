@@ -1,7 +1,10 @@
-const Constants = require('../../constants');
+import Constants = require('../../constants');
+import Main = require('../../model/Main');
 
 class UCBrowserOld {
-  constructor(header, data) {
+  data: Main;
+
+  constructor(header: string, data: Main) {
     const Parser = require('../../Parser');
     this.data = data;
 
@@ -32,4 +35,4 @@ class UCBrowserOld {
   }
 }
 
-module.exports = UCBrowserOld;
+export = UCBrowserOld;

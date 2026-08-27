@@ -1,7 +1,10 @@
-const DeviceModels = require('../../data/DeviceModels');
+import DeviceModels = require('../../data/DeviceModels');
+import Main = require('../../model/Main');
 
 class Puffin {
-  constructor(header, data) {
+  data: Main;
+
+  constructor(header: string, data: Main) {
     this.data = data;
     const parts = header.split('/');
     if (this.data.browser.name !== 'Puffin') {
@@ -36,4 +39,4 @@ class Puffin {
   }
 }
 
-module.exports = Puffin;
+export = Puffin;

@@ -9,6 +9,7 @@ import DeviceModels = require('../../../data/DeviceModels');
 import BuildIds = require('../../../data/BuildIds');
 import Manufacturers = require('../../../data/Manufacturers');
 import { AnalyserContext } from '../../AnalyserContext';
+import type UseragentType = require('../../Header/Useragent');
 
 class Os {
   static detectOperatingSystem(this: AnalyserContext, ua: string): AnalyserContext {
@@ -302,7 +303,7 @@ class Os {
           candidates.push(match[1]);
         } else if (/Release\//iu.test(ua)) {
           /* WAP style useragent strings */
-          const Useragent = require('../../Header/Useragent.js');
+          const Useragent: typeof UseragentType = require('../../Header/Useragent');
           // removed this regex  /^(?U)([^\/]+)(?U)(?:(?:_CMCC_TD|_CMCC|_TD|_TDLTE|_LTE)?\/[^\/]*)? Linux\/[0-9.+]+ Android\/[0-9.]+/u
           if (
             (match =

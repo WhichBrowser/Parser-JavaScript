@@ -1,10 +1,13 @@
-const Using = require('../../model/Using');
-const Version = require('../../model/Version');
-const Constants = require('../../constants');
-const BrowserIds = require('../../data/BrowserIds');
+import Using = require('../../model/Using');
+import Version = require('../../model/Version');
+import Constants = require('../../constants');
+import BrowserIds = require('../../data/BrowserIds');
+import Main = require('../../model/Main');
 
 class BrowserId {
-  constructor(header, data = { browser: {} }) {
+  data: Main;
+
+  constructor(header: string, data: Main) {
     if (header === 'XMLHttpRequest') {
       return;
     }
@@ -71,4 +74,4 @@ class BrowserId {
   }
 }
 
-module.exports = BrowserId;
+export = BrowserId;

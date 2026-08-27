@@ -1,13 +1,16 @@
-const Constants = require('../../constants');
-const DeviceProfiles = require('../../data/DeviceProfiles');
+import Constants = require('../../constants');
+import DeviceProfiles = require('../../data/DeviceProfiles');
+import Main = require('../../model/Main');
 
 class Wap {
-  constructor(header, data) {
+  data: Main;
+
+  constructor(header: string, data: Main) {
     this.data = data;
     header = header.trim();
     if (header.startsWith('"')) {
-      header = header.split(',');
-      header = header[0].replace(/^"+/, '').replace(/"+$/, '');
+      const parts = header.split(',');
+      header = parts[0].replace(/^"+/, '').replace(/"+$/, '');
     }
     const result = DeviceProfiles.identify(header);
     if (result) {
@@ -27,4 +30,4 @@ class Wap {
   }
 }
 
-module.exports = Wap;
+export = Wap;

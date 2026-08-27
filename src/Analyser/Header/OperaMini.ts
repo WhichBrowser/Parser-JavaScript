@@ -1,8 +1,11 @@
-const Constants = require('../../constants');
-const DeviceModels = require('../../data/DeviceModels');
+import Constants = require('../../constants');
+import DeviceModels = require('../../data/DeviceModels');
+import Main = require('../../model/Main');
 
 class OperaMini {
-  constructor(header, data) {
+  data: Main;
+
+  constructor(header: string, data: Main) {
     this.data = data;
     const [manufacturer = '', model = ''] = header.split(' # ');
     if (manufacturer !== '?' && model !== '?') {
@@ -12,12 +15,12 @@ class OperaMini {
         }
         this.data.device.manufacturer = manufacturer;
         this.data.device.model = model;
-        this.data.device.identified = true;
+        this.data.device.identified = Constants.id.INFER;
       }
     }
   }
 
-  identifyBasedOnModel(model) {
+  identifyBasedOnModel(model: string): boolean | undefined {
     let device = DeviceModels.identify('bada', model);
     if (device.identified) {
       device.identified |= this.data.device.identified;
@@ -51,4 +54,4 @@ class OperaMini {
   }
 }
 
-module.exports = OperaMini;
+export = OperaMini;

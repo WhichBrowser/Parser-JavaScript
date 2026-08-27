@@ -1,10 +1,11 @@
-const Constants = require('../constants');
-const Using = require('../model/Using');
-const Version = require('../model/Version');
-const Family = require('../model/Family');
+import Constants = require('../constants');
+import Using = require('../model/Using');
+import Version = require('../model/Version');
+import Family = require('../model/Family');
+import { AnalyserContext } from './AnalyserContext';
 
 class Derive {
-  static deriveInformation() {
+  static deriveInformation(this: AnalyserContext): AnalyserContext {
     if (this.data.device.flag) {
       Derive.deriveBasedOnDeviceFlag.call(this);
     }
@@ -26,7 +27,7 @@ class Derive {
     return this;
   }
 
-  static deriveDeviceSubType() {
+  static deriveDeviceSubType(this: AnalyserContext): AnalyserContext {
     if (this.data.device.type === 'mobile' && !this.data.device.subtype) {
       this.data.device.subtype = 'feature';
       if (
@@ -64,9 +65,9 @@ class Derive {
     return this;
   }
 
-  static deriveOmniWebRenderingEngine() {
+  static deriveOmniWebRenderingEngine(this: AnalyserContext): void {
     if (this.data.isBrowser('OmniWeb')) {
-      const version = parseFloat(this.data.browser.getVersion() || 0);
+      const version = parseFloat(this.data.browser.getVersion() || '0');
       if (version < 5) {
         this.data.engine.reset();
       }
@@ -79,9 +80,9 @@ class Derive {
     }
   }
 
-  static deriveOperaRenderingEngine() {
+  static deriveOperaRenderingEngine(this: AnalyserContext): void {
     if (this.data.isBrowser('Opera') || this.data.isBrowser('Opera Mobile')) {
-      const version = this.data.browser.getVersion();
+      const version = Number(this.data.browser.getVersion());
       if (version >= 3.5 && version < 7 && !this.data.isEngine('Electra')) {
         this.data.engine.reset({ name: 'Electra' });
       }
@@ -94,13 +95,13 @@ class Derive {
     }
   }
 
-  static deriveNetFrontRenderingEngine() {
+  static deriveNetFrontRenderingEngine(this: AnalyserContext): void {
     if (this.data.isBrowser('NetFront') && !this.data.isEngine('NetFront')) {
       this.data.engine.reset({ name: 'NetFront' });
     }
   }
 
-  static deriveTrident() {
+  static deriveTrident(this: AnalyserContext): void {
     if (this.data.isType('desktop') && this.data.isBrowser('Internet Explorer') && !this.data.engine.getName()) {
       if (this.data.isBrowser('Internet Explorer', '>=', 4)) {
         this.data.engine.set({ name: 'Trident' });
@@ -116,7 +117,7 @@ class Derive {
     }
   }
 
-  static deriveFirefoxOS() {
+  static deriveFirefoxOS(this: AnalyserContext): void {
     if (['Firefox Mobile', 'Servo Nightly Build'].includes(this.data.browser.name) && !this.data.os.name) {
       this.data.os.name = 'Firefox OS';
     }
@@ -153,12 +154,12 @@ class Derive {
     }
   }
 
-  static deriveOperaDevices() {
+  static deriveOperaDevices(this: AnalyserContext): void {
     if (this.data.browser.name === 'Opera' && this.data.device.type === Constants.deviceType.TELEVISION) {
       this.data.browser.name = 'Opera Devices';
       this.data.browser.version = null;
       if (this.data.engine.getName() === 'Presto') {
-        const data = {
+        const data: Record<string, string> = {
           2.12: '3.4',
           2.11: '3.3',
           '2.10': '3.2',
@@ -182,7 +183,7 @@ class Derive {
     }
   }
 
-  static deriveBasedOnDeviceFlag() {
+  static deriveBasedOnDeviceFlag(this: AnalyserContext): void {
     const flag = this.data.device.flag;
     if (flag === Constants.flag.NOKIAX) {
       this.data.os.name = 'Nokia X Platform';
@@ -277,7 +278,7 @@ class Derive {
     }
   }
 
-  static deriveBasedOnOperatingSystem() {
+  static deriveBasedOnOperatingSystem(this: AnalyserContext): void {
     /* Derive the default browser on Windows Mobile */
     if (this.data.os.name === 'Windows Mobile' && this.data.isBrowser('Internet Explorer')) {
       this.data.browser.name = 'Mobile Internet Explorer';
@@ -313,7 +314,8 @@ class Derive {
       this.data.os.name === 'Tizen' &&
       !this.data.browser.name &&
       this.data.browser.stock &&
-      [Constants.deviceType.MOBILE, Constants.deviceType.APPLIANCE].includes(this.data.device.type)
+      (this.data.device.type === Constants.deviceType.MOBILE ||
+        this.data.device.type === Constants.deviceType.APPLIANCE)
     ) {
       this.data.browser.name = 'Samsung Browser';
     }
@@ -441,4 +443,4 @@ class Derive {
   }
 }
 
-module.exports = Derive;
+export = Derive;

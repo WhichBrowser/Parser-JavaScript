@@ -1,7 +1,8 @@
-const Constants = require('../constants');
+import Constants = require('../constants');
+import { AnalyserContext } from './AnalyserContext';
 
 class Corrections {
-  static applyCorrections() {
+  static applyCorrections(this: AnalyserContext): AnalyserContext {
     if (this.data.browser.name && this.data.browser.using) {
       Corrections.hideBrowserBasedOnUsing.call(this);
     }
@@ -32,13 +33,13 @@ class Corrections {
     return this;
   }
 
-  static hideFamilyIfEqualToBrowser() {
+  static hideFamilyIfEqualToBrowser(this: AnalyserContext): void {
     if (this.data.browser.name === this.data.browser.family.name) {
       this.data.browser.family = null;
     }
   }
 
-  static hideOsVersionIfFixed() {
+  static hideOsVersionIfFixed(this: AnalyserContext): void {
     if (this.data.os.name === 'OS X') {
       const name = this.data.browser.family ? this.data.browser.family.name : this.data.browser.name;
 
@@ -54,21 +55,21 @@ class Corrections {
     }
   }
 
-  static fixMidoriEngineName() {
+  static fixMidoriEngineName(this: AnalyserContext): void {
     if (this.data.browser.name === 'Midori' && this.data.engine.name !== 'Webkit') {
       this.data.engine.name = 'Webkit';
       this.data.engine.version = null;
     }
   }
 
-  static fixNineSkyEngineName() {
+  static fixNineSkyEngineName(this: AnalyserContext): void {
     if (this.data.browser.name === 'NineSky' && this.data.engine.name !== 'Webkit') {
       this.data.engine.name = 'Webkit';
       this.data.engine.version = null;
     }
   }
 
-  static hideBrowserBasedOnUsing() {
+  static hideBrowserBasedOnUsing(this: AnalyserContext): void {
     if (this.data.browser.name === 'Chrome') {
       if (this.data.browser.isUsing('Electron') || this.data.browser.isUsing('Qt')) {
         this.data.browser.name = null;
@@ -77,7 +78,7 @@ class Corrections {
     }
   }
 
-  static hideBrowserBasedOnOperatingSystem() {
+  static hideBrowserBasedOnOperatingSystem(this: AnalyserContext): void {
     if (this.data.os.name === 'Series60' && this.data.browser.name === 'Internet Explorer') {
       this.data.browser.reset();
       this.data.engine.reset();
@@ -107,7 +108,7 @@ class Corrections {
     }
   }
 
-  static hideBrowserOnDeviceTypeGaming() {
+  static hideBrowserOnDeviceTypeGaming(this: AnalyserContext): void {
     if (
       this.data.device.model &&
       this.data.device.model === 'PlayStation 2' &&
@@ -117,7 +118,7 @@ class Corrections {
     }
   }
 
-  static hideBrowserOnDeviceTypeTelevision() {
+  static hideBrowserOnDeviceTypeTelevision(this: AnalyserContext): void {
     let valid;
     switch (this.data.browser.name) {
       case 'Firefox':
@@ -147,7 +148,7 @@ class Corrections {
     }
   }
 
-  static hideOsOnDeviceTypeTelevision() {
+  static hideOsOnDeviceTypeTelevision(this: AnalyserContext): void {
     if (
       this.data.os.name &&
       ![
@@ -167,4 +168,4 @@ class Corrections {
   }
 }
 
-module.exports = Corrections;
+export = Corrections;

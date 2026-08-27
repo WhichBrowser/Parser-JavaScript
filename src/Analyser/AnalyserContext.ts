@@ -19,7 +19,19 @@ export interface AnalyserContext {
   options: AnalyserOptions;
 }
 
+/**
+ * Header.js and Camouflage.js are invoked one level up the call chain from the rest of the
+ * Analyser tree - directly `.call(this)`'d from `Analyser.analyse()` (see src/Analyser.js) - so
+ * their `this` additionally carries the raw `headers` object neither of them passes further down.
+ */
+export interface AnalyserRootContext extends AnalyserContext {
+  headers: Record<string, string>;
+}
+
 export interface AnalyserOptions {
   detectBots?: boolean;
+  engine?: number;
+  features?: number;
+  useragent?: string;
   [key: string]: unknown;
 }

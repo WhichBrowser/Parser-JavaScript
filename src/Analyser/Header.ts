@@ -1,8 +1,16 @@
-const Constants = require('../constants');
-const { Baidu, BrowserId, OperaMini, Puffin, UCBrowserNew, UCBrowserOld, Useragent, Wap } = require('./Header/');
+import Constants = require('../constants');
+import Baidu = require('./Header/Baidu');
+import BrowserId = require('./Header/BrowserId');
+import OperaMini = require('./Header/OperaMini');
+import Puffin = require('./Header/Puffin');
+import UCBrowserNew = require('./Header/UCBrowserNew');
+import UCBrowserOld = require('./Header/UCBrowserOld');
+import Useragent = require('./Header/Useragent');
+import Wap = require('./Header/Wap');
+import { AnalyserRootContext } from './AnalyserContext';
 
 class Header {
-  static analyseHeaders() {
+  static analyseHeaders(this: AnalyserRootContext): AnalyserRootContext {
     /* Analyse the main useragent header */
     let header;
     if ((header = Header.getHeader.call(this, 'User-Agent'))) {
@@ -68,39 +76,39 @@ class Header {
     return this;
   }
 
-  static analyseUserAgent(header) {
+  static analyseUserAgent(this: AnalyserRootContext, header: string): void {
     new Useragent(header, this.data, this.options);
   }
 
-  static analyseBaiduHeader(header) {
+  static analyseBaiduHeader(this: AnalyserRootContext, header: string): void {
     new Baidu(header, this.data);
   }
 
-  static analyseOperaMiniPhone(header) {
+  static analyseOperaMiniPhone(this: AnalyserRootContext, header: string): void {
     new OperaMini(header, this.data);
   }
 
-  static analyseBrowserId(header) {
+  static analyseBrowserId(this: AnalyserRootContext, header: string): void {
     new BrowserId(header, this.data);
   }
 
-  static analysePuffinUserAgent(header) {
+  static analysePuffinUserAgent(this: AnalyserRootContext, header: string): void {
     new Puffin(header, this.data);
   }
 
-  static analyseNewUCUserAgent(header) {
+  static analyseNewUCUserAgent(this: AnalyserRootContext, header: string): void {
     new UCBrowserNew(header, this.data);
   }
 
-  static analyseOldUCUserAgent(header) {
+  static analyseOldUCUserAgent(this: AnalyserRootContext, header: string): void {
     new UCBrowserOld(header, this.data);
   }
 
-  static analyseWapProfile(header) {
+  static analyseWapProfile(this: AnalyserRootContext, header: string): void {
     new Wap(header, this.data);
   }
 
-  static additionalUserAgent(ua) {
+  static additionalUserAgent(this: AnalyserRootContext, ua: string): void {
     const Parser = require('../Parser');
     const extra = new Parser(ua);
 
@@ -115,7 +123,7 @@ class Header {
     }
   }
 
-  static getHeader(h) {
+  static getHeader(this: AnalyserRootContext, h: string): string | undefined {
     /* Find the header that matches */
     for (const header of Object.keys(this.headers)) {
       if (h.toLowerCase() === header.toLowerCase()) {
@@ -126,4 +134,4 @@ class Header {
   }
 }
 
-module.exports = Header;
+export = Header;

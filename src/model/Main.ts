@@ -13,7 +13,7 @@ class Main {
   os: Os;
   device: Device;
   camouflage: boolean;
-  features: unknown[];
+  features: string[];
 
   /**
    * Create default objects

@@ -1,8 +1,12 @@
+import Main = require('../../model/Main');
+
 /**
  * Class for baidu detection
  */
 class Baidu {
-  constructor(header, data = { browser: {} }) {
+  data: Main;
+
+  constructor(header: string, data: Main) {
     this.data = data;
     if (!this.data.browser.name || this.data.browser.name !== 'Baidu Browser') {
       this.data.browser.name = 'Baidu Browser';
@@ -12,4 +16,4 @@ class Baidu {
   }
 }
 
-module.exports = Baidu;
+export = Baidu;

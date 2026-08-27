@@ -1,7 +1,18 @@
-const { Application, Bot, Browser, Device, Engine, Os, Using } = require('./Useragent/');
+import Application = require('./Useragent/Application');
+import Bot = require('./Useragent/Bot');
+import Browser = require('./Useragent/Browser');
+import Device = require('./Useragent/Device');
+import Engine = require('./Useragent/Engine');
+import Os = require('./Useragent/Os');
+import Using = require('./Useragent/Using');
+import Main = require('../../model/Main');
+import { AnalyserOptions } from '../AnalyserContext';
 
 class Useragent {
-  constructor(header, data, options) {
+  data: Main;
+  options: AnalyserOptions;
+
+  constructor(header: string, data: Main, options: AnalyserOptions) {
     this.data = data;
     this.options = options;
     /* Make sure we do not have a duplicate concatenated useragent string */
@@ -23,11 +34,11 @@ class Useragent {
     Os.refineOperatingSystem.call(this, header);
   }
 
-  static removeKnownPrefixes(ua) {
+  static removeKnownPrefixes(ua: string): string {
     ua = ua.replace(/^OneBrowser\/[0-9.]+\//, '');
     ua = ua.replace(/^MQQBrowser\/[0-9.]+\//, '');
     return ua;
   }
 }
 
-module.exports = Useragent;
+export = Useragent;
