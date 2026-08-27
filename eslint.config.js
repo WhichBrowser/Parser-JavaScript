@@ -65,5 +65,18 @@ module.exports = defineConfig([
   {
     files: ['**/*.ts'],
     extends: [tseslint.configs.recommended],
+    rules: {
+      // This project intentionally uses TS's CommonJS-flavored `export =` / `import X =
+      // require(...)` throughout — it's what makes cross-file types work while still compiling
+      // to the exact plain `require()`/`module.exports` output the codebase already has.
+      '@typescript-eslint/no-require-imports': 0,
+      // The codebase idiom `condition && doSomething()` used as a statement (also present
+      // throughout the pre-existing .js, e.g. bin/update-*.js) — same spirit as no-useless-assignment.
+      '@typescript-eslint/no-unused-expressions': 0,
+      // strict is intentionally off for this first-pass port (see tsconfig.json); a handful of
+      // genuinely dynamic options bags use `any` on purpose. Revisit alongside a future `strict:
+      // true` tightening pass, not now.
+      '@typescript-eslint/no-explicit-any': 0,
+    },
   },
 ]);

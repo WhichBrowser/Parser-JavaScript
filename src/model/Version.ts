@@ -1,23 +1,32 @@
-const Base = require('./primitive/Base');
+import Base = require('./primitive/Base');
+
+interface VersionProperties {
+  value?: string | number;
+  hidden?: boolean;
+  nickname?: string;
+  alias?: string;
+  details?: number;
+  builds?: boolean;
+}
+
 /**
  * Class representing a Version.
  * @extends Base
  */
 class Version extends Base {
+  value?: string;
+  hidden?: boolean;
+  nickname?: string;
+  alias?: string;
+  details?: number;
+  builds?: boolean;
+
   /**
    * constructor
    *
-   * @param {object} [properties]
-   * @param {string|number} [properties.value] The version value
-   * @param {boolean} [properties.hidden=false] define if the version is hidden
-   * @param {string} [properties.nickname] define the version nickname
-   * @param {string} [properties.alias] define the version alias
-   * @param {number} [properties.details] define the details value
-   * @param {boolean} [properties.builds] define the details value
-   *
    * @internal
    */
-  constructor(properties = {}) {
+  constructor(properties: VersionProperties = {}) {
     if (properties.value) {
       properties.value = '' + properties.value;
     }
@@ -26,13 +35,8 @@ class Version extends Base {
 
   /**
    * Determine if the version is lower, equal or higher than the specified value
-   *
-   * @param {string}        operator   The operator, must be <, <=, =, >= or >
-   * @param {number|string} [compare]    The value, can be an integer, float or string with a version number
-   *
-   * @return {boolean}
    */
-  is(operator, compare) {
+  is(operator: string, compare?: number | string): boolean {
     let valid = false;
     if (operator) {
       if (!compare) {
@@ -41,7 +45,7 @@ class Version extends Base {
       }
       compare = '' + compare;
       const regExp = /\./;
-      const min = Math.min((regExp.exec(this.value) || []).length, (regExp.exec(compare) || []).length) + 1;
+      const min = Math.min((regExp.exec(this.value || '') || []).length, (regExp.exec(compare) || []).length) + 1;
       const v1 = this.toValue(this.value, min);
       const v2 = this.toValue(compare, min);
       switch (operator) {
@@ -67,10 +71,8 @@ class Version extends Base {
 
   /**
    * Return an object with each part of the version number
-   *
-   * @return {object}
    */
-  getParts() {
+  getParts(): { major: number; minor: number; patch: number } {
     const parts = this.value ? this.value.split('.') : [];
     return {
       major: Number(parts[0] || 0),
@@ -81,28 +83,22 @@ class Version extends Base {
 
   /**
    * Return the major version as an integer
-   *
-   * @return {number}
    */
-  getMajor() {
+  getMajor(): number {
     return this.getParts().major;
   }
 
   /**
    * Return the minor version as an integer
-   *
-   * @return {number}
    */
-  getMinor() {
+  getMinor(): number {
     return this.getParts().minor;
   }
 
   /**
    * Return the patch number as an integer
-   *
-   * @return {number}
    */
-  getPatch() {
+  getPatch(): number {
     return this.getParts().patch;
   }
 
@@ -110,17 +106,12 @@ class Version extends Base {
    * Convert a version string seperated by dots into a float that can be compared
    *
    * @internal
-   *
-   * @param {string} value   Version string, with elements seperated by a dot
-   * @param {number} count   The maximum precision
-   *
-   * @return {number}
    */
-  toValue(value = '', count = NaN) {
+  toValue(value = '', count = NaN): number {
     if (!value) {
-      value = this.value;
+      value = this.value || '';
     }
-    let parts = value.split('.');
+    let parts: string[] = value.split('.');
     if (!isNaN(count)) {
       parts = parts.slice(0, count);
     }
@@ -138,28 +129,22 @@ class Version extends Base {
 
   /**
    * Return the version as a float
-   *
-   * @return {number}
    */
-  toFloat() {
-    return parseFloat(this.value);
+  toFloat(): number {
+    return parseFloat(this.value || '');
   }
 
   /**
    * Return the version as an integer
-   *
-   * @return {int}
    */
-  toNumber() {
-    return parseInt(this.value, 10);
+  toNumber(): number {
+    return parseInt(this.value || '', 10);
   }
 
   /**
    * Return the version as a human readable string
-   *
-   * @return {string}
    */
-  toString() {
+  toString(): string {
     if (this.alias) {
       return this.alias;
     }
@@ -191,7 +176,7 @@ class Version extends Base {
         if (typeof this.builds !== 'undefined' && !this.builds) {
           const count = v.length;
           for (let i = 0; i < count; i++) {
-            if (v[i] > 999) {
+            if (Number(v[i]) > 999) {
               v.splice(i, 1);
             }
           }
@@ -209,11 +194,9 @@ class Version extends Base {
    * Get an object with all defined properties
    *
    * @internal
-   *
-   * @return {object}
    */
-  toObject() {
-    const result = {};
+  toObject(): Record<string, unknown> | string {
+    const result: Record<string, unknown> = {};
     if (this.value) {
       if (this.details) {
         const parts = this.value.split('.');
@@ -237,10 +220,10 @@ class Version extends Base {
       result.nickname = this.nickname;
     }
     if (result.value && !result.alias && !result.nickname) {
-      return result.value;
+      return result.value as string;
     }
     return result;
   }
 }
 
-module.exports = Version;
+export = Version;
