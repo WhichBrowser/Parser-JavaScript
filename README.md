@@ -411,7 +411,7 @@ An object of the `Device` class is used for the `device` property of the main `P
 - `subtype`  
   a string containing the subtype of the browser.
 - `identified`  
-  a number that is `0` if the device was not identified. Otherwise it is a bitmask of how it was identified: `1` inferred from other properties, `2` from a pattern in the user agent, `4` from a match in the device database, `8` from a UAProf profile.
+  a number that is `0` if the device was not identified. Otherwise it is a bitmask of how it was identified: `1` inferred from other properties, `2` from a pattern in the user agent, `4` from a match in the device database, `8` from a UAProf profile. Since `0` is falsy and any other value is truthy, `if (result.device.identified)` still works as a yes/no check.
 - `manufacturer`  
   a string containing the manufacturer of the device, ie. 'Apple' or 'Samsung'.
 - `model`  
