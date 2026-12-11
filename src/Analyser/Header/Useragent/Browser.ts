@@ -151,7 +151,7 @@ class Browser {
         if (reduced) {
           this.data.browser.version.details = 1;
         } else {
-          const channel = Chrome.getChannel('mobile', this.data.browser.version.value);
+          const channel = Chrome.getChannel('mobile', version);
 
           if (channel === 'stable') {
             this.data.browser.version.details = 1;
@@ -441,7 +441,7 @@ class Browser {
         this.data.engine.name = 'Tasman';
         this.data.device.type = Constants.deviceType.DESKTOP;
 
-        if (typeof this.data.browser.version !== 'undefined') {
+        if (this.data.browser.version) {
           if (this.data.browser.version.is('>=', '5.1.1') && this.data.browser.version.is('<=', '5.1.3')) {
             this.data.os.name = 'OS X';
           }
@@ -1287,7 +1287,7 @@ class Browser {
       this.data.engine.name = 'Gecko';
 
       /* UC Browser running on Windows 8 is identifing itself as U2, but instead its a Trident Webview */
-      if (this.data.os.name && typeof this.data.os.version !== 'undefined') {
+      if (this.data.os.name && this.data.os.version) {
         if (this.data.os.name === 'Windows Phone' && this.data.os.version.toFloat() >= 8) {
           this.data.engine.name = 'Trident';
           this.data.browser.mode = '';

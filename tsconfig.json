@@ -17,7 +17,8 @@
     "alwaysStrict": true,
     "useUnknownInCatchVariables": true,
     "strictBindCallApply": true,
-    "noImplicitAny": true
+    "noImplicitAny": true,
+    "strictNullChecks": true
   },
   "include": ["src/**/*.ts"]
 }

@@ -34,22 +34,23 @@ class Corrections {
   }
 
   static hideFamilyIfEqualToBrowser(this: AnalyserContext): void {
-    if (this.data.browser.name === this.data.browser.family.name) {
+    if (this.data.browser.family && this.data.browser.name === this.data.browser.family.name) {
       this.data.browser.family = null;
     }
   }
 
   static hideOsVersionIfFixed(this: AnalyserContext): void {
-    if (this.data.os.name === 'OS X') {
+    const version = this.data.os.version;
+    if (this.data.os.name === 'OS X' && version) {
       const name = this.data.browser.family ? this.data.browser.family.name : this.data.browser.name;
 
-      if (name === 'Chrome' && this.data.os.version.value === '10.15.7') {
+      if (name === 'Chrome' && version.value === '10.15.7') {
         this.data.os.version = null;
       }
-      if (name === 'Safari' && this.data.os.version.value === '10.15.7') {
+      if (name === 'Safari' && version.value === '10.15.7') {
         this.data.os.version = null;
       }
-      if (name === 'Firefox' && this.data.os.version.value === '10.15') {
+      if (name === 'Firefox' && version.value === '10.15') {
         this.data.os.version = null;
       }
     }

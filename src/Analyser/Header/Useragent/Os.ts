@@ -90,7 +90,7 @@ class Os {
 
       /* Since iOS 26, Safari freezes the reported OS version at 18 or 19, the real version can be
        * recovered from the Safari version number, which stayed tied to the iOS major version */
-      if (this.data.os.version && /^1[89]\./u.test(this.data.os.version.value)) {
+      if (this.data.os.version && /^1[89]\./u.test(this.data.os.version.value || '')) {
         if ((match = /Version\/([0-9]+(?:\.[0-9]+)*)/u.exec(ua)) && parseInt(match[1], 10) >= 26) {
           this.data.os.version = new Version({ value: match[1] });
         }

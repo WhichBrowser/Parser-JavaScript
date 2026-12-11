@@ -5,7 +5,9 @@ import BrowserIds = require('../../data/BrowserIds');
 import Main = require('../../model/Main');
 
 class BrowserId {
-  data: Main;
+  /* left unset on the early-return path below (header === 'XMLHttpRequest') - the constructed
+   * instance is never read afterward on that path, only constructed for its side effects */
+  data?: Main;
 
   constructor(header: string, data: Main) {
     if (header === 'XMLHttpRequest') {

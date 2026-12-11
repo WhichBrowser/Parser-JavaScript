@@ -198,7 +198,8 @@ class DeviceModels {
                 return acc;
               }, {});
               device.manufacturer = match[0];
-              device.model = DeviceModels.applyMatches(match[1], model, pattern);
+              /* pattern is always set alongside match in every branch above, never independently */
+              device.model = DeviceModels.applyMatches(match[1], model, pattern!);
               device.identified = Constants.id.MATCH_UA;
               if (isDefined(match[2]) || isDefined(match['type'])) {
                 const type = isDefined(match[2]) ? match[2] : match['type'];
