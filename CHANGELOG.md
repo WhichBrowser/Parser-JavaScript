@@ -1,3 +1,26 @@
+#### 0.9.0 (2026-12-11)
+
+- **Rewritten in TypeScript.** `src/` is now real, compiled TypeScript instead of plain JavaScript. `require('which-browser')`/`import` keep working identically for JS and TS consumers alike, and `engines` (`>=6.0.0`) is unchanged.
+  * `main`/`types` now point at `dist/Parser.js`/`dist/Parser.d.ts`, generated from the real source at publish time, replacing the hand-maintained `which-browser.d.ts` (which had drifted out of sync: missing `toObject()`, `analyse()`, `isDevice()`, the static `Parser.SIMPLE_CACHE`, and `cached`).
+  * The published package now uses a `"files"` allowlist (`dist`, `CHANGELOG.md`) instead of `.npmignore`'s denylist. `src/`, `test/`, and `bin/` no longer ship.
+  * The sources compile with every strict-family compiler flag except `strictPropertyInitialization`, `strictNullChecks` included, so the generated `.d.ts` types state where a value can be `null` or `undefined`.
+  * No behavior changes are intended by the rewrite itself; every fix the type checker surfaced along the way (a couple of dead/tautological conditions, a value assigned with the wrong type, a couple of missing model fields, missing null guards) was verified against the existing test suite and, where relevant, cross-checked against the PHP reference implementation this project stays in sync with.
+
+- **Features:**
+  * iPads on version 13 and later are reported with the OS alias `iPadOS`, so the readable output says `running iPadOS 26.0`. `os.name` stays `iOS`, so code checking it is unaffected, the same way the existing `iPhone OS` and `macOS` aliases behave. iPads sending Safari's default desktop Mac user agent are identical to a Mac and are still reported as macOS
+
+- **Fixes:**
+  * Parsing with `cache: Parser.SIMPLE_CACHE` no longer keeps the Node.js process alive: the cache cleaner's interval timer is now `unref()`'d, so scripts exit once their work is done
+  * `Version.is()`, and with it `isBrowser()`, `isOs()` and `isEngine()`, compares every part both versions have, like the PHP version. It used to stop at major.minor, so `10.7.4` was not `> 10.7.3`
+
+- **Database:**
+  * Added Chrome stable versions 154 to 160 (desktop) and 153 to 160 (mobile)
+  * Adds Darwin-to-macOS/iOS version mapping for Darwin 27 (macOS 27 / iOS 27). Apple skipped Darwin 26
+  * Adds macOS nickname `Golden Gate` (27)
+
+- **Operations:**
+  * `npm audit` reports no vulnerabilities, devDependencies included (the published package has zero runtime dependencies, so none of this affects consumers): picks up the Dependabot bumps of `handlebars`, `cross-spawn` and `brace-expansion`, takes the non-breaking updates of `eslint` and `typescript-eslint`, replaces the unmaintained `yamljs` test dependency with `yaml`, and overrides `glob`/`minimatch` inside `nyc`'s subtree, since no `nyc` release depends on fixed versions yet
+
 #### 0.8.0 (2026-08-27)
 
 - Sync WhichBrowser/Parser-JavaScript to [WhichBrowser/Parser-PHP@581d614](https://github.com/WhichBrowser/Parser-PHP/commit/581d614d686bfbec3529ad60562a5213ac5d8d72) [[diff](https://github.com/WhichBrowser/Parser-PHP/compare/1044880bc792dbce5948fbff22ae731c43c280d9...581d614d686bfbec3529ad60562a5213ac5d8d72)]
