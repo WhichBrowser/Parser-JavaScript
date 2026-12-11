@@ -387,6 +387,16 @@ class Derive {
         if (this.data.os.version.is('<', '4')) {
           this.data.os.alias = 'iPhone OS';
         }
+        /* iPads that send the mobile user agent are still reported as iOS by name, iPadOS is
+         * only the displayed alias. iPads that send the desktop Mac user agent can't be told
+         * apart from a real Mac and are reported as OS X. */
+        if (
+          this.data.os.version.is('>=', '13') &&
+          this.data.device.manufacturer === 'Apple' &&
+          /^iPad/u.test(this.data.device.model || '')
+        ) {
+          this.data.os.alias = 'iPadOS';
+        }
       }
     }
     if (this.data.os.name === 'OS X') {
