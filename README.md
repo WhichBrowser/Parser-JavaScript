@@ -9,6 +9,8 @@ This is an extremely complicated and almost completely useless browser sniffing 
 
 If you are looking for the PHP version of WhichBrowser, please go to the [WhichBrowser/Parser-PHP](https://github.com/WhichBrowser/Parser-PHP) project.
 
+This library started as a port of the PHP version and follows the same detection logic and databases. It is also maintained on its own: newer releases add detection the PHP version does not have yet, such as recent macOS and iOS versions, the iPadOS alias and recent Chrome releases. [CHANGELOG.md](CHANGELOG.md) lists what each release adds.
+
 If you are looking for the server written in PHP that provides a Javascript API for the browser, please go to the [WhichBrowser/Server](https://github.com/WhichBrowser/Server) project.
 
 ---
@@ -39,21 +41,21 @@ The useragent header looks like Opera 11.10 on Linux, but we know it's Opera Min
 
 ## Requirements
 
-WhichBrowser requires Node 6 or higher to run and Node 16 or higher to build and test.
+WhichBrowser requires Node 6 or higher to run and Node 20 or higher to build and test.
 
 ## Dependencies
 
-WhichBrowser has no dependencies, is just plain ES6.
+WhichBrowser has no runtime dependencies. It is written in TypeScript and published as JavaScript compiled to ES2015, together with its type declarations.
 
 ## How to install it
 
-You can install WhichBrowser by NPM and Yarn
+You can install WhichBrowser with npm or Yarn
 
     npm install which-browser
 
 or
 
-yarn add which-browser
+    yarn add which-browser
 
 Do not stick to a specific WhichBrowser version, otherwise you will miss all the sniffing engine updates
 
@@ -77,6 +79,30 @@ server.listen(port, (err) => {
 });
 ```
 
+## Using it from TypeScript
+
+The package ships its own type declarations, so there is nothing else to install. With `esModuleInterop` enabled (or with `module` set to `nodenext`, or `moduleResolution` set to `bundler`):
+
+```ts
+import WhichBrowser from "which-browser";
+
+const result = new WhichBrowser(request.headers);
+```
+
+Without `esModuleInterop`:
+
+```ts
+import WhichBrowser = require("which-browser");
+```
+
+The declarations are written for `strictNullChecks`: properties that the library may leave unset, such as `result.os.version`, are typed as possibly `null` or `undefined`, so check them before use:
+
+```ts
+if (result.os.version) {
+  console.log(result.os.version.value);
+}
+```
+
 ## How to use it (long version)
 
 The first step require WhichBrowser:
@@ -96,7 +122,7 @@ const result = new WhichBrowser(request.headers);
 or:
 
 ```js
-const result = new WhichBrowser(request.headers['user-agent']));
+const result = new WhichBrowser(request.headers["user-agent"]);
 ```
 
 The variable `result` now contains an object which you can query for information. There are various ways to access the information.
@@ -108,7 +134,7 @@ First of all, you can call to `toString()` function to get a human readable iden
 // You are using Chrome 27 on OS X Mountain Lion 10.8
 ```
 
-Another possiblity is to query the object:
+Another possibility is to query the object:
 
 ```js
 result.isType("desktop");
@@ -190,7 +216,7 @@ In order to enable caching you need to specify in the options object which type 
 For example, if you want to enable the cache you need to construct the `WhichBrowser` object in this way:
 
 ```js
-const result = new WhichBrowser(request.header, {
+const result = new WhichBrowser(request.headers, {
   cache: WhichBrowser.SIMPLE_CACHE,
 });
 ```
@@ -210,7 +236,7 @@ You can also specify after how many seconds a cached result should be discarded.
 For example, if you want that your cached results lasts for 300 seconds or 5 minutes do:
 
 ```js
-const result = new WhichBrowser(request.header, {
+const result = new WhichBrowser(request.headers, {
   cache: WhichBrowser.SIMPLE_CACHE,
   cacheExpires: 300,
 });
@@ -223,7 +249,7 @@ Cache validity is checked at a rate of `cacheExpires / 5` so, with a `cacheExpir
 If you want to speed up the process of validity check you can set the `cacheCheckInterval` property in the options object. This property can't be smaller than `1`.
 
 ```js
-const result = new WhichBrowser(request.header, {
+const result = new WhichBrowser(request.headers, {
   cache: WhichBrowser.SIMPLE_CACHE,
   cacheExpires: 300,
   cacheCheckInterval: 1,
@@ -232,7 +258,9 @@ const result = new WhichBrowser(request.header, {
 
 In this way the cache lasts for `300` seconds but is checked every `1` second.
 
-> Be aware that changing `cacheExpiries` or `cacheCheckInterval` impact the cache validity check rate for **ALL** records in the cache. For example setting `cacheExpiries` to `0` will prevent **ALL** results to expire because it will disable the cache validity check (for the sake of truth it will be done every `57085` years, `5` months, `10` days, `7` hours, `35` minutes and `48` seconds).
+The validity check runs on a timer that does not keep the Node.js process alive: a script that uses the cache exits as soon as its own work is done.
+
+> Be aware that changing `cacheExpires` or `cacheCheckInterval` impact the cache validity check rate for **ALL** records in the cache. For example setting `cacheExpires` to `0` will prevent **ALL** results to expire because it will disable the cache validity check (for the sake of truth it will be done every `57085` years, `5` months, `10` days, `7` hours, `35` minutes and `48` seconds).
 
 ## API reference
 
@@ -254,16 +282,16 @@ After a new `WhichBrowser` object is created, it contains a number of properties
 **Functions:**
 
 `getType()`  
-Returns the `type` and `subtype` property of the `device` object. If a subtype is present it is concatenated to the type and seperated by a semicolor, for example: `mobile:smart` or `gaming:portable`. If the subtype is not applicable, it just return the type, for example: `desktop` or `ereader`.
+Returns the `type` and `subtype` property of the `device` object. If a subtype is present it is concatenated to the type and separated by a colon, for example: `mobile:smart` or `gaming:portable`. If the subtype is not applicable, it just return the type, for example: `desktop` or `ereader`.
 
 `isType(type [,type [,type [,type]]])`  
-If a single argument is used, the function returns `true` if the argument matches the `type` propery of `device` object. The argument can optionally also provide a subtype by concatenating it to the type and seperating it with a semicolon. It can use multiple arguments in which case the function returns `true` if one of the arguments matches. If none of the arguments matches, it returns `false`
+If a single argument is used, the function returns `true` if the argument matches the `type` propery of `device` object. The argument can optionally also provide a subtype by concatenating it to the type and separating it with a colon. It can use multiple arguments in which case the function returns `true` if one of the arguments matches. If none of the arguments matches, it returns `false`
 
 `isMobile()`  
 Return `true` if the browser is a mobile device, like a phone, tablet, ereader, camera, portable media player, watch or portable gaming console. Otherwise it returns `false`.
 
-`isBrowser($name [, comparison, version])`  
-Is used to query the `name` and `version` property of the `browser` object. The funcion can contain a single argument to a simple comparison based on `name`, or three arguments to compare both `name` and `version`. The first argument always contains the name of the browser. The second arguments is a string that can container either `<`, `<=`, `=`, `=>` or `>`. The third is an integer, float or string that contains the version. You can use versions like `10`, `10.7` or `'10.7.4'`. For more information about how version comparisons are performed, please see the `is()` function of the `Version` object.
+`isBrowser(name [, comparison, version])`  
+Is used to query the `name` and `version` property of the `browser` object. The funcion can contain a single argument to a simple comparison based on `name`, or three arguments to compare both `name` and `version`. The first argument always contains the name of the browser. The second argument is a string that can contain either `<`, `<=`, `=`, `>=` or `>`. The third is an integer, float or string that contains the version. You can use versions like `10`, `10.7` or `'10.7.4'`. For more information about how version comparisons are performed, please see the `is()` function of the `Version` object.
 
 `isEngine(name [, comparison, version])`  
 Is used to query the `name` and `version` property of the `engine` object. This function works in exactly the same way as `isBrowser`.
@@ -349,8 +377,12 @@ An object of the `Os` class is used for the `os` property of the main `WhichBrow
 
 - `name`  
   a string containing the name of the operating system
+- `alias`  
+  a string containing an alternative name of the operating system, ie. 'macOS' for 'OS X' 10.12 and later, or 'iPadOS' for 'iOS' 13 and later on an iPad. `toString()` uses it in place of the name.
 - `version`  
   a version object containing information about the version of the operating system
+- `edition`  
+  a string containing the edition of the operating system, if known
 - `family`  
   an object that contains information about to which family this operating system belongs
 
@@ -379,7 +411,7 @@ An object of the `Device` class is used for the `device` property of the main `P
 - `subtype`  
   a string containing the subtype of the browser.
 - `identified`  
-  a boolean that is true if the device has been positively identified.
+  a number that is `0` if the device was not identified. Otherwise it is a bitmask of how it was identified: `1` inferred from other properties, `2` from a pattern in the user agent, `4` from a match in the device database, `8` from a UAProf profile.
 - `manufacturer`  
   a string containing the manufacturer of the device, ie. 'Apple' or 'Samsung'.
 - `model`  
@@ -496,7 +528,7 @@ An object of the `Version` class is used for the `version` property of the `Brow
 **Functions:**
 
 `is(version)` or `is(comparison, version)`  
-Using this function it is easy to compare a version to another version. If you specify only one argument, this function will return if the versions are the same. You can also specify two arguments, in that case the first argument contains the comparison operator, such as `<`, `<=`, `=`, `=>` or `>`. The second argument is the version you want to compare it to. You can use versions like `10`, `10.7` or `'10.7.4'`, but be aware that `10` is not the same as `10.0`. For example if our OS version is `10.7.4`:
+Using this function it is easy to compare a version to another version. If you specify only one argument, this function will return if the versions are the same. You can also specify two arguments, in that case the first argument contains the comparison operator, such as `<`, `<=`, `=`, `>=` or `>`. The second argument is the version you want to compare it to. You can use versions like `10`, `10.7` or `'10.7.4'`, but be aware that `10` is not the same as `10.0`. For example if our OS version is `10.7.4`:
 
 ```js
 result.os.version.is("10.7.4");
