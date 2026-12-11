@@ -21,13 +21,17 @@ class Bot {
       this.data.device.type = Constants.deviceType.BOT;
     }
     /* Detect based on a predefined list or markers */
-    const bot = Applications.identifyBot(ua);
+    const found: { subtype?: string } = {};
+    const bot = Applications.identifyBot(ua, found);
     if (bot) {
       this.data.browser = bot;
       this.data.os.reset();
       this.data.engine.reset();
       this.data.device.reset();
       this.data.device.type = Constants.deviceType.BOT;
+      if (found.subtype) {
+        this.data.device.subtype = found.subtype;
+      }
     }
     return this;
   }

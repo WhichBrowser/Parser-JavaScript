@@ -1,5 +1,10 @@
 #### Unreleased
 
+- **Features:**
+  * Bots run by AI services carry a `device.subtype` that says what they do: `ai-crawler` (collects training data: GPTBot, ClaudeBot, Meta-ExternalAgent, MistralAI-Training, Amazonbot), `ai-search` (indexes for AI search and answers: OAI-SearchBot, Claude-SearchBot, PerplexityBot, MistralAI-Index, Meta-WebIndexer, Amzn-SearchBot, DuckAssistBot, Google-CloudVertexBot) or `ai-assistant` (fetches a page on a user's request: ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, Meta-ExternalFetcher, Amzn-User, Google-Agent, Google-NotebookLM, Google-GeminiNotebook). `device.type` stays `bot`, and `isType('bot:ai-crawler')` matches one kind
+  * Names more bots: Cron-job.org, Google Cloud Monitoring uptime checks, Uptime.com, ZoomInfo, FullStory, DomainTools SurveyBot, Researchscan, Grapeshot, OpenLinkProfiler, Komodia, Bugsnag, Masscan, aiHit and Nagios `check_http`
+  * `update-applications` converts the `DeviceSubType` constants of the PHP bot list
+
 - **Fixes:**
   * Android devices whose model name contains `iPad`, such as the Chuwi HiPad tablets, are no longer reported as Apple devices: the iOS check only matches `iPhone`, `iPad` and `iPod` when they aren't preceded by a letter, digit or underscore
   * The iOS 26+ version is taken only from Safari's `Version/x Mobile/y Safari/` sequence, so a `Version/` token elsewhere in the user agent no longer sets the iOS version

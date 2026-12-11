@@ -8,6 +8,7 @@ interface ApplicationEntry {
   hidden?: boolean;
   details?: number;
   type?: string;
+  subtype?: string;
 }
 
 interface IdentifyResult {
@@ -99,8 +100,11 @@ class Applications {
 
   /**
    * @param ua the User-Agent string
+   * @param result receives the bot's device subtype, if its entry has one
    */
-  static identifyBot(ua = ''): Browser | undefined {
+  static identifyBot(ua = '', result: { subtype?: string } = {}): Browser | undefined {
+    result.subtype = undefined;
+
     if (!ua) {
       return;
     }
@@ -109,6 +113,8 @@ class Applications {
       for (const item of Applications.BOTS) {
         let match;
         if ((match = ua.match(item.regexp))) {
+          result.subtype = item.subtype;
+
           return new Browser({
             name: item.name,
             stock: false,
