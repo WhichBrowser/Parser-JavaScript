@@ -23,6 +23,7 @@ module.exports = {
       23: { value: '14' },
       24: { value: '15' },
       25: { value: '26' },
+      27: { value: '27' },
     },
     IOS: {
       9: { value: '1' },
@@ -41,6 +42,7 @@ module.exports = {
       23: { value: '17' },
       24: { value: '18' },
       25: { value: '26' },
+      27: { value: '27' },
     },
   },
 };

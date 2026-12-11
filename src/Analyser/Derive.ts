@@ -442,6 +442,9 @@ class Derive {
         if (this.data.os.version.is('26')) {
           this.data.os.version.nickname = 'Tahoe';
         }
+        if (this.data.os.version.is('27')) {
+          this.data.os.version.nickname = 'Golden Gate';
+        }
       }
     }
   }
