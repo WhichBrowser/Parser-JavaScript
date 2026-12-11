@@ -1,4 +1,4 @@
-#### Unreleased
+#### 0.10.0 (2026-12-11)
 
 - **Features:**
   * Bots run by AI services carry a `device.subtype` that says what they do: `ai-crawler` (collects training data: GPTBot, ClaudeBot, Meta-ExternalAgent, MistralAI-Training, Amazonbot), `ai-search` (indexes for AI search and answers: OAI-SearchBot, Claude-SearchBot, PerplexityBot, MistralAI-Index, Meta-WebIndexer, Amzn-SearchBot, DuckAssistBot, Google-CloudVertexBot) or `ai-assistant` (fetches a page on a user's request: ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, Meta-ExternalFetcher, Amzn-User, Google-Agent, Google-NotebookLM, Google-GeminiNotebook). `device.type` stays `bot`, and `isType('bot:ai-crawler')` matches one kind
