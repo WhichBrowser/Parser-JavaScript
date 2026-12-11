@@ -2989,6 +2989,9 @@ exports.ANDROID_MODELS = {
   V936: ['Chiva', 'V936'],
 
   'HiBook pro': ['Chuwi', 'HiBook Pro', DeviceType.TABLET],
+  'HiPad Max': ['Chuwi', 'HiPad Max', DeviceType.TABLET],
+  'HiPad X': ['Chuwi', 'HiPad X', DeviceType.TABLET],
+  HiPadPlus: ['Chuwi', 'HiPad Plus', DeviceType.TABLET],
 
   'CHUWI!!': {
     'CHUWI V3': ['Chuwi', 'V3', DeviceType.TABLET],

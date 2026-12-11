@@ -2123,6 +2123,9 @@ exports.ANDROID_INDEX = {
     'HIGHWAY',
     'HIGHWAY PURE',
     'HIGHWAY SIGNS',
+    'HiPad Max',
+    'HiPad X',
+    'HiPadPlus',
   ],
   '@HK': ['HKPHONE H8-3G'],
   '@HL': [

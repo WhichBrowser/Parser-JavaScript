@@ -63,7 +63,7 @@ class Os {
       this.data.device.type = Constants.deviceType.MOBILE;
     }
 
-    if (/(iPhone|iPad|iPod)/u.test(ua) && !/like iPhone/u.test(ua)) {
+    if (/\b(iPhone|iPad|iPod)/u.test(ua) && !/like iPhone/u.test(ua)) {
       this.data.os.name = 'iOS';
 
       if (/CPU like Mac OS X/u.test(ua)) {
@@ -91,7 +91,10 @@ class Os {
       /* Since iOS 26, Safari freezes the reported OS version at 18 or 19, the real version can be
        * recovered from the Safari version number, which stayed tied to the iOS major version */
       if (this.data.os.version && /^1[89]\./u.test(this.data.os.version.value || '')) {
-        if ((match = /Version\/([0-9]+(?:\.[0-9]+)*)/u.exec(ua)) && parseInt(match[1], 10) >= 26) {
+        if (
+          (match = /Version\/([0-9]+(?:\.[0-9]+)*) Mobile\/[^ ]+ Safari\//u.exec(ua)) &&
+          parseInt(match[1], 10) >= 26
+        ) {
           this.data.os.version = new Version({ value: match[1] });
         }
       }
@@ -99,7 +102,7 @@ class Os {
       if (/iPhone Simulator;/u.test(ua)) {
         this.data.device.type = Constants.deviceType.EMULATOR;
       } else {
-        if ((match = /(iPad|iPhone( 3GS| 3G| 4S| 4| 5)?|iPod( touch)?)/u.exec(ua))) {
+        if ((match = /\b(iPad|iPhone( 3GS| 3G| 4S| 4| 5)?|iPod( touch)?)/u.exec(ua))) {
           device = DeviceModels.identify('ios', match[0]);
 
           if (device) {
@@ -107,7 +110,7 @@ class Os {
           }
         }
 
-        if ((match = /(iPad|iPhone|iPod)1?[0-9],[0-9][0-9]?/u.exec(ua))) {
+        if ((match = /\b(iPad|iPhone|iPod)1?[0-9],[0-9][0-9]?/u.exec(ua))) {
           device = DeviceModels.identify('ios', match[0]);
 
           if (device) {

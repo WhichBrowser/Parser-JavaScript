@@ -18,10 +18,10 @@
     "update-applications": "node ./bin/update-applications",
     "update-browser-ids": "node ./bin/update-browser-ids",
     "update-chrome": "node -r tsx/cjs ./bin/update-chrome",
-    "update-indices": "node ./bin/update-indices",
+    "update-indices": "node ./bin/update-indices && npm run format-data",
     "update-models": "node ./bin/update-models",
     "update-profiles": "node ./bin/update-profiles",
-    "update-regexes": "node -r tsx/cjs ./bin/update-regexes",
+    "update-regexes": "node -r tsx/cjs ./bin/update-regexes && npm run format-data",
     "update-all": "npm run update-applications && npm run update-browser-ids && npm run update-chrome && npm run update-indices && npm run update-models && npm run update-profiles && npm run update-regexes && npm run format-data",
     "format-data": "prettier --write \"src/data/**/*.js\" && eslint --fix \"src/data/**/*.js\"",
     "prepare": "husky"
