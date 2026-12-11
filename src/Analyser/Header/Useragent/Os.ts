@@ -63,7 +63,7 @@ class Os {
       this.data.device.type = Constants.deviceType.MOBILE;
     }
 
-    if (/(iPhone|iPad|iPod)/u.test(ua) && !/like iPhone/u.test(ua)) {
+    if (/\b(iPhone|iPad|iPod)/u.test(ua) && !/like iPhone/u.test(ua)) {
       this.data.os.name = 'iOS';
 
       if (/CPU like Mac OS X/u.test(ua)) {
@@ -99,7 +99,7 @@ class Os {
       if (/iPhone Simulator;/u.test(ua)) {
         this.data.device.type = Constants.deviceType.EMULATOR;
       } else {
-        if ((match = /(iPad|iPhone( 3GS| 3G| 4S| 4| 5)?|iPod( touch)?)/u.exec(ua))) {
+        if ((match = /\b(iPad|iPhone( 3GS| 3G| 4S| 4| 5)?|iPod( touch)?)/u.exec(ua))) {
           device = DeviceModels.identify('ios', match[0]);
 
           if (device) {
@@ -107,7 +107,7 @@ class Os {
           }
         }
 
-        if ((match = /(iPad|iPhone|iPod)1?[0-9],[0-9][0-9]?/u.exec(ua))) {
+        if ((match = /\b(iPad|iPhone|iPod)1?[0-9],[0-9][0-9]?/u.exec(ua))) {
           device = DeviceModels.identify('ios', match[0]);
 
           if (device) {
