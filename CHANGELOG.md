@@ -11,6 +11,7 @@
 
 - **Fixes:**
   * Parsing with `cache: Parser.SIMPLE_CACHE` no longer keeps the Node.js process alive: the cache cleaner's interval timer is now `unref()`'d, so scripts exit once their work is done
+  * `Version.is()`, and with it `isBrowser()`, `isOs()` and `isEngine()`, compares every part both versions have, like the PHP version. It used to stop at major.minor, so `10.7.4` was not `> 10.7.3`
 
 - **Database:**
   * Added Chrome stable versions 154 to 160 (desktop) and 153 to 160 (mobile)
