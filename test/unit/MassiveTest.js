@@ -3,7 +3,7 @@ const expect = require('@hapi/code').expect;
 const Parser = require('../../src/Parser');
 const path = require('path');
 const fs = require('fs');
-const yaml = require('yamljs');
+const YAML = require('yaml');
 
 function getDirContent(category = '') {
   return fs.readdirSync(path.join(__dirname, '../data', category));
@@ -13,7 +13,7 @@ describe('Testing Parser with YAML files', () => {
   getDirContent().forEach((category) => {
     getDirContent(category).forEach((file) => {
       try {
-        const yamlContent = yaml.load(path.join(__dirname, '../data', category, file));
+        const yamlContent = YAML.parse(fs.readFileSync(path.join(__dirname, '../data', category, file), 'utf8'));
         yamlContent.forEach(makeTest);
       } catch (e) {
         // eslint-disable-next-line no-console
