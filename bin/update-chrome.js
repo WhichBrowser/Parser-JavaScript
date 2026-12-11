@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const Chrome = require('../src/data/Chrome');
 console.log('Updating chrome versions...');
-const filepath = path.join(__dirname, '../data/browsers-chrome.js');
+const filepath = path.join(__dirname, '../src/data/browsers-chrome.js');
 
 /* OmahaProxy (the previous source for this data) has been shut down; the Chromium Dash
  * release API is the maintained replacement. `num` is capped server-side at 1000, which

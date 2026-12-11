@@ -1,4 +1,6 @@
+const { defineConfig } = require('eslint/config');
 const js = require('@eslint/js');
+const tseslint = require('typescript-eslint');
 const prettierRecommended = require('eslint-plugin-prettier/recommended');
 const globals = require('globals');
 
@@ -31,7 +33,16 @@ const codeQualityRules = {
   'prefer-spread': 2,
 };
 
-module.exports = [
+/* @typescript-eslint doesn't support TypeScript 7 (the project's real compiler, used for
+ * `npm run build`/`typecheck` via the `typescript7` alias) yet — its `typescript` peer range is
+ * `>=4.8.4 <6.1.0`. Per the TS team's own side-by-side guidance
+ * (https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0),
+ * a plain `typescript@6` install satisfies that peer purely for linting; it never touches the
+ * actual build. Non-type-checked `recommended` only, to avoid entangling two compiler versions. */
+module.exports = defineConfig([
+  // dist/ (generated build output, otherwise gitignored) is not source to lint - flat config
+  // doesn't read .gitignore automatically, so it needs its own entry here.
+  { ignores: ['dist/**'] },
   js.configs.recommended,
   {
     rules: codeQualityRules,
@@ -51,4 +62,21 @@ module.exports = [
       'no-useless-assignment': 0,
     },
   },
-];
+  {
+    files: ['**/*.ts'],
+    extends: [tseslint.configs.recommended],
+    rules: {
+      // This project intentionally uses TS's CommonJS-flavored `export =` / `import X =
+      // require(...)` throughout — it's what makes cross-file types work while still compiling
+      // to the exact plain `require()`/`module.exports` output the codebase already has.
+      '@typescript-eslint/no-require-imports': 0,
+      // The codebase idiom `condition && doSomething()` used as a statement (also present
+      // throughout the pre-existing .js, e.g. bin/update-*.js) — same spirit as no-useless-assignment.
+      '@typescript-eslint/no-unused-expressions': 0,
+      // strict is intentionally off for this first-pass port (see tsconfig.json); a handful of
+      // genuinely dynamic options bags use `any` on purpose. Revisit alongside a future `strict:
+      // true` tightening pass, not now.
+      '@typescript-eslint/no-explicit-any': 0,
+    },
+  },
+]);
