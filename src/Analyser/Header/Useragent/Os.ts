@@ -118,6 +118,26 @@ class Os {
           }
         }
       }
+    } else if ((match = /Outlook-iOS\/[^ ]+\.prod\.(iphone|ipad)/u.exec(ua))) {
+      /* The Outlook app for iOS names only the device family, in lowercase */
+
+      this.data.os.name = 'iOS';
+
+      device = DeviceModels.identify('ios', match[1] === 'ipad' ? 'iPad' : 'iPhone');
+
+      if (device) {
+        this.data.device = device;
+      }
+    } else if ((match = /(?:CPU watchOS |watchOS\/)([0-9][0-9._]*)/u.exec(ua))) {
+      /* watchOS sends "like Mac OS X" in its WebKit user agent, so it is matched before OS X */
+
+      this.data.os.name = 'watchOS';
+      this.data.os.version = new Version({ value: match[1].replace(/_/g, '.') });
+
+      this.data.device.manufacturer = 'Apple';
+      this.data.device.model = 'Watch';
+      this.data.device.type = Constants.deviceType.WATCH;
+      this.data.device.identified |= Constants.id.PATTERN;
     } else if (/Mac OS X/u.test(ua) || /;os=Mac/u.test(ua)) {
       /* OS X */
 
