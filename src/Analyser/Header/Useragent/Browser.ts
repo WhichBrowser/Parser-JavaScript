@@ -453,7 +453,7 @@ class Browser {
       }
     }
 
-    if ((match = /Trident\/[789][^)]+; rv:([0-9.]*)\)/u.exec(ua))) {
+    if ((match = /Trident\/[789](?:[^()]|\([^()]*\))*?; rv:([0-9.]*)(?:; [A-Za-z-]+)?\)/u.exec(ua))) {
       this.data.browser.name = 'Internet Explorer';
       this.data.browser.version = new Version({ value: match[1] });
       this.data.browser.type = Constants.browserType.BROWSER;
