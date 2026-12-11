@@ -44,8 +44,8 @@ class Version extends Base {
         operator = '=';
       }
       compare = '' + compare;
-      const regExp = /\./;
-      const min = Math.min((regExp.exec(this.value || '') || []).length, (regExp.exec(compare) || []).length) + 1;
+      const countDots = (value: string): number => (value.match(/\./g) || []).length;
+      const min = Math.min(countDots(this.value || ''), countDots(compare)) + 1;
       const v1 = this.toValue(this.value, min);
       const v2 = this.toValue(compare, min);
       switch (operator) {
