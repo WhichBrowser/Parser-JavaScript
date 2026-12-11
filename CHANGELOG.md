@@ -1,3 +1,13 @@
+#### Unreleased
+
+- **Fixes:**
+  * Android devices whose model name contains `iPad`, such as the Chuwi HiPad tablets, are no longer reported as Apple devices: the iOS check matches `iPhone`, `iPad` and `iPod` only as whole tokens
+
+- **Database:**
+  * Adds the Chuwi HiPad Max, HiPad X and HiPad Plus tablets
+  * Adds the TikTok and TikTok Lite in-app browsers (`musical_ly_`, `trill_` and `AppName/ultralite` tokens)
+  * Adds the Gmail image proxy (`GoogleImageProxy`) as a bot
+
 #### 0.9.0 (2026-12-11)
 
 - **Rewritten in TypeScript.** `src/` is now real, compiled TypeScript instead of plain JavaScript. `require('which-browser')`/`import` keep working identically for JS and TS consumers alike, and `engines` (`>=6.0.0`) is unchanged.
