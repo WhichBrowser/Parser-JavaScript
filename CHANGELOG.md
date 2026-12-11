@@ -3,11 +3,14 @@
 - **Fixes:**
   * Android devices whose model name contains `iPad`, such as the Chuwi HiPad tablets, are no longer reported as Apple devices: the iOS check only matches `iPhone`, `iPad` and `iPod` when they aren't preceded by a letter, digit or underscore
   * The iOS 26+ version is taken only from Safari's `Version/x Mobile/y Safari/` sequence, so a `Version/` token elsewhere in the user agent no longer sets the iOS version
+  * Apple Watch user agents are reported as `watchOS` on an Apple Watch (`device.type` `watch`). Their WebKit form says `like Mac OS X` and was reported as a Mac
+  * Internet Explorer 11 is detected when a toolbar adds a token in parentheses before `rv:` (GMX, Web.de) or a plain token after it (`BR-Safe-Browsing`)
 
 - **Database:**
   * Adds the Chuwi HiPad Max, HiPad X and HiPad Plus tablets
   * Adds the TikTok and TikTok Lite in-app browsers (`musical_ly_`, `trill_` and `AppName/ultralite` tokens). TikTok is also detected, without a version, when an Android user agent carries only its build number token
   * Adds the Gmail image proxy (`GoogleImageProxy`) as a bot
+  * Adds the Snapchat in-app browser and the Microsoft Outlook app for iOS
 
 #### 0.9.0 (2026-12-11)
 
