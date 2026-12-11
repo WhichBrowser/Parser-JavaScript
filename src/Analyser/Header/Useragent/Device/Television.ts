@@ -827,7 +827,7 @@ class Television {
         found = true;
       }
 
-      if (found) {
+      if (found && vendorName !== null && modelName !== null) {
         this.data.device.identified |= Constants.id.PATTERN;
 
         const data: Record<string, string> = {
@@ -922,6 +922,7 @@ class Television {
       }
 
       if (
+        vendorName !== null &&
         [
           'Access',
           'ANT',
@@ -938,7 +939,7 @@ class Television {
         found = false;
       }
 
-      if (found) {
+      if (found && vendorName !== null && modelName !== null) {
         this.data.device.identified |= Constants.id.PATTERN;
 
         switch (vendorName) {

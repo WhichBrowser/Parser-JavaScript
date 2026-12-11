@@ -84,7 +84,7 @@ class Mobile {
         }
       }
       if (!(this.data.device.identified & Constants.id.MATCH_UA)) {
-        device = DeviceModels.identify('s40', this.data.device.model);
+        device = DeviceModels.identify('s40', this.data.device.model!);
         if (device.identified) {
           device.identified |= this.data.device.identified;
           this.data.device = device;
@@ -95,7 +95,7 @@ class Mobile {
         }
       }
       if (!(this.data.device.identified & Constants.id.MATCH_UA)) {
-        device = DeviceModels.identify('symbian', this.data.device.model);
+        device = DeviceModels.identify('symbian', this.data.device.model!);
         if (device.identified) {
           device.identified |= this.data.device.identified;
           this.data.device = device;
@@ -137,7 +137,7 @@ class Mobile {
         }
       }
       if (this.data.isOs('Series60')) {
-        device = DeviceModels.identify('symbian', this.data.device.model);
+        device = DeviceModels.identify('symbian', this.data.device.model!);
         if (device.identified) {
           device.identified |= this.data.device.identified;
           this.data.device = device;
@@ -146,7 +146,7 @@ class Mobile {
       if (!this.data.os.isDetected()) {
         if ((match = /Jasmine\/([0-9.]*)/u.exec(ua))) {
           version = match[1];
-          device = DeviceModels.identify('touchwiz', this.data.device.model);
+          device = DeviceModels.identify('touchwiz', this.data.device.model!);
           if (device.identified) {
             device.identified |= this.data.device.identified;
             this.data.device = device;
@@ -163,7 +163,7 @@ class Mobile {
         }
         if ((match = /(?:Dolfin\/([0-9.]*)|Browser\/Dolfin([0-9.]*))/u.exec(ua))) {
           version = match[1] ? match[1] : match[2];
-          device = DeviceModels.identify('bada', this.data.device.model);
+          device = DeviceModels.identify('bada', this.data.device.model!);
           if (device.identified) {
             device.identified |= this.data.device.identified;
             this.data.device = device;
@@ -177,7 +177,7 @@ class Mobile {
                 break;
             }
           } else {
-            device = DeviceModels.identify('touchwiz', this.data.device.model);
+            device = DeviceModels.identify('touchwiz', this.data.device.model!);
             if (device.identified) {
               device.identified |= this.data.device.identified;
               this.data.device = device;
@@ -728,7 +728,7 @@ class Mobile {
       manufacturer = match[2];
       carrier = 'Willcom';
     }
-    if (['360SE'].includes(model)) {
+    if (model && ['360SE'].includes(model)) {
       falsepositive = true;
     }
     if (!falsepositive && model && manufacturer) {
@@ -1041,7 +1041,7 @@ class Mobile {
       if (device.identified) {
         device.identified |= this.data.device.identified;
         this.data.device = device;
-        if (!['Brew', 'Brew MP'].includes(this.data.os.name)) {
+        if (!this.data.os.name || !['Brew', 'Brew MP'].includes(this.data.os.name)) {
           this.data.os.name = 'Brew';
         }
       }

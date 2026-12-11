@@ -39,7 +39,9 @@ class Device extends Base {
   flag?: Flag | null;
   type?: string;
   subtype?: string;
-  identified?: Id;
+  /* Always set by the constructor's defaults (via Base.set()'s Object.assign, which TS can't
+   * trace through) - never actually undefined once a Device exists. */
+  identified!: Id;
   generic?: boolean;
   hidden?: boolean;
 

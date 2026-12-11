@@ -218,7 +218,8 @@ class Gaming {
     if (/Xbox One\)/u.test(ua)) {
       if (this.data.isOs('Windows Phone', '=', '10')) {
         this.data.os.name = 'Windows';
-        this.data.os.version.alias = '10';
+        /* isOs(..., '=', '10') only returns true when os.version is already set */
+        this.data.os.version!.alias = '10';
       }
 
       if (!this.data.isOs('Windows', '=', '10')) {

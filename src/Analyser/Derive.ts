@@ -118,7 +118,11 @@ class Derive {
   }
 
   static deriveFirefoxOS(this: AnalyserContext): void {
-    if (['Firefox Mobile', 'Servo Nightly Build'].includes(this.data.browser.name) && !this.data.os.name) {
+    if (
+      this.data.browser.name &&
+      ['Firefox Mobile', 'Servo Nightly Build'].includes(this.data.browser.name) &&
+      !this.data.os.name
+    ) {
       this.data.os.name = 'Firefox OS';
     }
     if (this.data.os.name && this.data.os.name === 'Firefox OS' && this.data.engine.name === 'Gecko') {

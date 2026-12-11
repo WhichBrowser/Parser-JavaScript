@@ -14,7 +14,7 @@ interface BrowserProperties {
   channel?: string | null;
   stock?: boolean;
   hidden?: boolean;
-  mode?: string;
+  mode?: string | null;
   type?: BrowserType | '';
 }
 
@@ -29,7 +29,7 @@ class Browser extends NameVersion {
   family?: Family | null;
   stock?: boolean;
   hidden?: boolean;
-  mode?: string;
+  mode?: string | null;
   type?: BrowserType | '';
 
   /**

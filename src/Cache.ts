@@ -33,7 +33,10 @@ class Cache {
   ): boolean | CachedData {
     if (options.cache) {
       const Parser: typeof ParserType = require('./Parser');
-      options.cacheExpires = options.cacheExpires <= 0 ? Number.MAX_SAFE_INTEGER : options.cacheExpires || 900;
+      options.cacheExpires =
+        typeof options.cacheExpires !== 'undefined' && options.cacheExpires <= 0
+          ? Number.MAX_SAFE_INTEGER
+          : options.cacheExpires || 900;
       options.cacheCheckInterval = Math.max(
         options.cacheCheckInterval || parseInt(String(options.cacheExpires / 5), 10),
         1
@@ -97,9 +100,10 @@ class Cache {
    * Compute the expiration time
    */
   static getExpirationTime(options: AnalyserOptions): number {
+    /* only ever called from analyseWithCache(), after it has already normalized cacheExpires */
     return options.cacheExpires === Number.MAX_SAFE_INTEGER
       ? Number.MAX_SAFE_INTEGER
-      : +new Date() + options.cacheExpires * 1000;
+      : +new Date() + options.cacheExpires! * 1000;
   }
 
   /**
