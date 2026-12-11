@@ -44,6 +44,12 @@ exports.OTHERS = {
       type: DeviceType.DESKTOP,
     },
     {
+      name: 'Microsoft Outlook',
+      id: 'outlook',
+      regexp: /Outlook-iOS\/[^ ]+ \(([0-9.]+)\)/u,
+      type: DeviceType.MOBILE,
+    },
+    {
       name: 'Microsoft Outlook Express',
       id: 'outlook',
       regexp: /Outlook-Express\/([0-9.]*)/u,
@@ -113,6 +119,7 @@ exports.OTHERS = {
     { name: 'Pinterest', id: 'pinterest', regexp: /\[Pinterest\/(Android|iOS)\]/u },
     { name: 'Pinterest', id: 'pinterest', regexp: /Pinterest\/[0-9.]+/u },
     { name: 'Sina Weibo', id: 'weibo', regexp: /weibo__([0-9.]*)/u },
+    { name: 'Snapchat', id: 'snapchat', regexp: /Snapchat\/([0-9.]+)/u },
     { name: 'TikTok', id: 'musical_ly', regexp: /musical_ly_[0-9]+ .*app_version\/([0-9.]+)/u },
     { name: 'TikTok', id: 'musical_ly', regexp: /musical_ly_([0-9]+\.[0-9.]+)/u },
     { name: 'TikTok', id: 'musical_ly', regexp: /musical_ly_[0-9]{6,}/u },
