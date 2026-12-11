@@ -53,6 +53,11 @@ class Cache {
               clearInterval(cacheCleanerInterval);
             }
             cacheCleanerInterval = setInterval(Cache.clearCache, options.cacheCheckInterval * 1000);
+            /* A referenced timer keeps the Node.js process alive forever once the cache is used.
+             * unref() is missing where setInterval returns a plain number (browser bundles). */
+            if (typeof cacheCleanerInterval.unref === 'function') {
+              cacheCleanerInterval.unref();
+            }
           }
           actualCacheCheckInterval = options.cacheCheckInterval;
           const cacheKey = Crypto.createHash('sha256').update(JSON.stringify(headers)).digest('hex');

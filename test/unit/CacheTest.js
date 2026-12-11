@@ -1,6 +1,8 @@
 const { describe, it, beforeEach, afterEach } = (exports.lab = require('@hapi/lab').script());
 const expect = require('@hapi/code').expect;
 const Sinon = require('sinon');
+const path = require('path');
+const { spawnSync } = require('child_process');
 const Parser = require('../../src/Parser');
 const Cache = require('../../src/Cache');
 const header1 = 'Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0; InfoPath.1)';
@@ -369,5 +371,24 @@ describe('Cache Class', () => {
       expect(result.toObject()).to.be.equal(comparision1);
       expect(result.cached).to.not.exist();
     });
+  });
+});
+
+describe('Cache cleaner timer', () => {
+  it('should not keep the Node.js process alive', () => {
+    const script =
+      "const Parser = require('./src/Parser');" +
+      'new Parser(' +
+      JSON.stringify(header1) +
+      ', { cache: Parser.SIMPLE_CACHE });' +
+      "process.stdout.write('parsed');";
+    const child = spawnSync(process.execPath, ['-r', 'tsx/cjs', '-e', script], {
+      cwd: path.join(__dirname, '../..'),
+      encoding: 'utf8',
+      timeout: 15000,
+    });
+    expect(child.stdout).to.equal('parsed');
+    expect(child.signal).to.be.null();
+    expect(child.status).to.equal(0);
   });
 });
