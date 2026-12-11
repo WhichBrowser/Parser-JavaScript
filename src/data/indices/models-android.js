@@ -2108,9 +2108,6 @@ exports.ANDROID_INDEX = {
   '@HE': ['HEDY!!', 'HERO H7500+', 'Hero', 'HERO CDMA', 'HERO200'],
   '@HI': [
     'HiBook pro',
-    'HiPad Max',
-    'HiPad X',
-    'HiPadPlus',
     '(Highscreen|Alpha|Bay|Boost|Cosmo|Explosion|Power|Prime|Zera)!!',
     'Himax Pure',
     'HIKe!!',
@@ -2126,6 +2123,9 @@ exports.ANDROID_INDEX = {
     'HIGHWAY',
     'HIGHWAY PURE',
     'HIGHWAY SIGNS',
+    'HiPad Max',
+    'HiPad X',
+    'HiPadPlus',
   ],
   '@HK': ['HKPHONE H8-3G'],
   '@HL': [
