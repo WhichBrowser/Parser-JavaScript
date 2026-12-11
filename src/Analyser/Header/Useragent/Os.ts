@@ -118,6 +118,16 @@ class Os {
           }
         }
       }
+    } else if ((match = /Outlook-iOS\/[^ ]+\.prod\.(iphone|ipad)/u.exec(ua))) {
+      /* The Outlook app for iOS names only the device family, in lowercase */
+
+      this.data.os.name = 'iOS';
+
+      device = DeviceModels.identify('ios', match[1] === 'ipad' ? 'iPad' : 'iPhone');
+
+      if (device) {
+        this.data.device = device;
+      }
     } else if ((match = /(?:CPU watchOS |watchOS\/)([0-9][0-9._]*)/u.exec(ua))) {
       /* watchOS sends "like Mac OS X" in its WebKit user agent, so it is matched before OS X */
 

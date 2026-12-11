@@ -43,12 +43,7 @@ exports.OTHERS = {
       details: 2,
       type: DeviceType.DESKTOP,
     },
-    {
-      name: 'Microsoft Outlook',
-      id: 'outlook',
-      regexp: /Outlook-iOS\/[^ ]+ \(([0-9.]+)\)/u,
-      type: DeviceType.MOBILE,
-    },
+    { name: 'Microsoft Outlook', id: 'outlook', regexp: /Outlook-iOS\/[^ ]+ \(([0-9.]+)\)/u },
     {
       name: 'Microsoft Outlook Express',
       id: 'outlook',
