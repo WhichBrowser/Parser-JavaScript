@@ -2,7 +2,9 @@
 
 - **Features:**
   * Reads the User-Agent Client Hints headers that Chromium based browsers send (`Sec-CH-UA`, `Sec-CH-UA-Full-Version-List`, `Sec-CH-UA-Platform` and `Sec-CH-UA-Platform-Version`), mirroring WhichBrowser/Parser-PHP#709. A brand in `Sec-CH-UA` names Brave, Opera, Opera GX, Vivaldi, Yandex Browser, Whale Browser, Samsung Internet and DuckDuckGo when their useragent string looks like Chrome or Edge, and `Microsoft Edge WebView2` and `Android WebView` report the embedded runtime. The hints only refine a result the useragent string already identifies as Chromium, and never override a value it states, except the ones Chromium freezes: the full browser version, Windows 10 or 11, the macOS version and the Android version
-  * Windows NT 10.0 is reported as Windows 10/11 (`os.version.alias` `10/11`) for browsers released after Windows 11: Chromium 94 and later, and Gecko 93 and later. Older browsers stay Windows 10, and `Sec-CH-UA-Platform-Version` gives `10` or `11`
+
+- **Changes in output:**
+  * Windows NT 10.0 is reported as Windows 10/11 (`os.version.alias` `10/11`) for browsers released after Windows 11: Chromium 94 and later, and Gecko 93 and later, with or without Client Hints. Code that checks for the alias `10` or the text `Windows 10` no longer matches these browsers; `os.version.value` stays `10.0`. Older browsers stay Windows 10, and `Sec-CH-UA-Platform-Version` gives `10` or `11`
 
 #### 0.10.0 (2026-12-11)
 

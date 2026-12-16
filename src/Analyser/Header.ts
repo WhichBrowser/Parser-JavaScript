@@ -137,6 +137,10 @@ class Header {
       return;
     }
 
+    if (this.data.device.type === Constants.deviceType.BOT) {
+      return;
+    }
+
     let recent = false;
     let match;
 

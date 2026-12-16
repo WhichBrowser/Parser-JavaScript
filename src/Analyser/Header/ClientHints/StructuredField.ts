@@ -41,8 +41,16 @@ class StructuredField {
         const params = StructuredField.parseParameters(cursor);
         result.push({ value: item, params });
       } else {
-        /* Inner lists, tokens, numbers and byte sequences are not used by these headers */
-        while (cursor.position < length && cursor.input[cursor.position] !== ',') {
+        /* Inner lists, tokens, numbers and byte sequences are not used by these headers: skip to the next comma outside a string */
+        let quoted = false;
+
+        while (cursor.position < length && (quoted || cursor.input[cursor.position] !== ',')) {
+          if (quoted && cursor.input[cursor.position] === '\\') {
+            cursor.position++;
+          } else if (cursor.input[cursor.position] === '"') {
+            quoted = !quoted;
+          }
+
           cursor.position++;
         }
       }

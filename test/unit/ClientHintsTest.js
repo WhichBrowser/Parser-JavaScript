@@ -22,6 +22,12 @@ describe('Client Hints', () => {
       ]);
     });
 
+    it('skips commas inside other items', () => {
+      expect(StructuredField.parseList('token;x="a, b", ("in, ner" "list"), "Brave";v="1"')).to.equal([
+        { value: 'Brave', params: { v: '1' } },
+      ]);
+    });
+
     it('stops at malformed input', () => {
       expect(StructuredField.parseList('"Chromium";v="138" "Brave";v="138"')).to.equal([
         { value: 'Chromium', params: { v: '138' } },
@@ -46,6 +52,19 @@ describe('Client Hints', () => {
   });
 
   describe('Parser', () => {
+    it('names the app over its runtime, in any order', () => {
+      const useragent =
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 Edg/132.0.0.0';
+
+      for (const brands of [
+        '"Chromium";v="132", "Microsoft Edge WebView2";v="132", "DuckDuckGo";v="132"',
+        '"DuckDuckGo";v="132", "Microsoft Edge WebView2";v="132", "Chromium";v="132"',
+      ]) {
+        const result = new Parser({ 'User-Agent': useragent, 'Sec-CH-UA': brands });
+        expect(result.toString()).to.equal('DuckDuckGo 132 on Windows 10/11');
+      }
+    });
+
     it('does not change another engine', () => {
       const result = new Parser({
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:135.0) Gecko/20100101 Firefox/135.0',
