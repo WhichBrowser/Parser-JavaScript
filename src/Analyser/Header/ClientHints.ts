@@ -1,0 +1,259 @@
+import Constants = require('../../constants');
+import Chrome = require('../../data/Chrome');
+import Main = require('../../model/Main');
+import Using = require('../../model/Using');
+import Version = require('../../model/Version');
+import StructuredField = require('./ClientHints/StructuredField');
+
+interface BrandDefinition {
+  priority: number;
+  name?: string;
+  using?: string;
+  details?: number;
+  rename?: boolean;
+}
+
+/**
+ * Brands that identify a browser, by priority: when a list carries several of
+ * them, the lowest number wins. "Chromium" and the GREASE brands are not listed,
+ * so they never match.
+ *
+ * - name:     the browser name, the same one the User-Agent analysis uses
+ * - using:    the name of the embedded runtime, the browser itself stays unknown
+ * - details:  the number of version parts the browser shows
+ * - rename:   whether the brand may replace the browser name the User-Agent gave
+ */
+const BRANDS: Record<string, BrandDefinition> = {
+  'Microsoft Edge WebView2': { priority: 1, using: 'Edge WebView2' },
+  'Android WebView': { priority: 1, using: 'Chromium WebView' },
+  'Opera GX': { priority: 1, name: 'Opera GX', details: 2, rename: true },
+  Brave: { priority: 2, name: 'Brave', rename: true },
+  Opera: { priority: 2, name: 'Opera', details: 2, rename: true },
+  'Samsung Browser': { priority: 2, name: 'Samsung Internet', rename: true },
+  'Samsung Internet': { priority: 2, name: 'Samsung Internet', rename: true },
+  YaBrowser: { priority: 2, name: 'Yandex Browser', details: 2, rename: true },
+  Yandex: { priority: 2, name: 'Yandex Browser', details: 2, rename: true },
+  Whale: { priority: 2, name: 'Whale Browser', rename: true },
+  Vivaldi: { priority: 2, name: 'Vivaldi', details: 2, rename: true },
+  DuckDuckGo: { priority: 2, name: 'DuckDuckGo', rename: true },
+  'Microsoft Edge': { priority: 3, name: 'Edge', details: 1, rename: false },
+  'Google Chrome': { priority: 4, name: 'Chrome', details: 1, rename: false },
+};
+
+/**
+ * Browser names the User-Agent gives to any Chromium based browser that does not
+ * identify itself, which a more specific brand may replace. Embedders of WebView2,
+ * such as DuckDuckGo on Windows, send the Edge User-Agent.
+ */
+const GENERIC = ['Chrome', 'Chromium', 'Edge'];
+
+const VERSION = /^[0-9]+(\.[0-9]+)*$/;
+
+const major = (version: string | undefined | null): string => ('' + (version ?? '')).split('.')[0];
+
+/**
+ * Refines the result of the User-Agent analysis with the User-Agent Client Hints
+ * headers (Sec-CH-UA and friends) that Chromium based browsers send.
+ *
+ * The hints only refine a result the User-Agent already identified as Chromium:
+ * they never turn another engine into Chromium, and they never override a value
+ * the User-Agent states unless that value is one Chromium freezes in its reduced
+ * User-Agent (the Chrome version, Android 10, macOS 10.15.7, Windows NT 10.0).
+ *
+ * @internal
+ */
+class ClientHints {
+  data: Main;
+  hints: Record<string, string>;
+  useragent: string;
+
+  constructor(hints: Record<string, string>, data: Main, useragent = '') {
+    this.data = data;
+    this.hints = hints;
+    this.useragent = useragent || '';
+
+    if (this.data.engine.name !== 'Blink') {
+      return;
+    }
+
+    if (this.data.device.type === Constants.deviceType.BOT) {
+      return;
+    }
+
+    this.detectBrowser();
+    this.detectOperatingSystem();
+  }
+
+  /* Browser name and version, from Sec-CH-UA and Sec-CH-UA-Full-Version-List */
+
+  detectBrowser(): void {
+    const brands = ClientHints.parseBrands(this.hints['sec-ch-ua']);
+    const full = ClientHints.parseBrands(this.hints['sec-ch-ua-full-version-list']);
+
+    let best: string | null = null;
+
+    for (const brand of new Set([...brands.keys(), ...full.keys()])) {
+      if (Object.prototype.hasOwnProperty.call(BRANDS, brand)) {
+        if (best === null || BRANDS[brand].priority < BRANDS[best].priority) {
+          best = brand;
+        }
+      }
+    }
+
+    if (best === null) {
+      return;
+    }
+
+    const definition = BRANDS[best];
+    const version = full.get(best) || brands.get(best) || null;
+
+    if (definition.using) {
+      this.applyUsing(definition.using, version);
+      return;
+    }
+
+    this.applyBrowser(definition, version, !!full.get(best));
+  }
+
+  applyUsing(name: string, version: string | null): void {
+    const browser = this.data.browser;
+
+    if (browser.using) {
+      return;
+    }
+
+    if (!browser.name || !GENERIC.includes(browser.name)) {
+      return;
+    }
+
+    browser.reset();
+    browser.using = new Using({ name, version: version ? new Version({ value: major(version) }) : null });
+    browser.type = Constants.browserType.UNKNOWN;
+  }
+
+  applyBrowser(definition: BrandDefinition, version: string | null, isFullVersion: boolean): void {
+    const browser = this.data.browser;
+    const current = browser.name;
+    const name = definition.name || '';
+
+    if (browser.using || !current) {
+      return;
+    }
+
+    /* The User-Agent already names this browser, or a variant of it such as Opera Mobile */
+
+    if (current.startsWith(name)) {
+      if (isFullVersion) {
+        this.refineVersion(version);
+      }
+
+      return;
+    }
+
+    /* A more specific variant of the browser the User-Agent names, such as Opera GX for Opera */
+
+    const isVariant = name.startsWith(current);
+
+    if (!definition.rename || (!GENERIC.includes(current) && !isVariant)) {
+      return;
+    }
+
+    /* A variant shares the version of the browser it is based on, which the User-Agent gives in more detail than Sec-CH-UA */
+
+    if (isVariant && !isFullVersion && version !== null && browser.version && browser.version.value) {
+      if (major(version) === major(browser.version.value)) {
+        version = browser.version.value;
+      }
+    }
+
+    browser.reset({
+      name,
+      type: Constants.browserType.BROWSER,
+      stock: false,
+      channel: '',
+      version: version !== null ? new Version({ value: version, details: definition.details ?? null }) : null,
+    });
+  }
+
+  /**
+   * Replace a version from the User-Agent with the full version of the same release.
+   * Chromium reduces its version to MAJOR.0.0.0, which also hides the release channel.
+   */
+  refineVersion(version: string | null): void {
+    const browser = this.data.browser;
+    const current = browser.version;
+
+    if (version === null || !current || major(version) !== major(current.value)) {
+      return;
+    }
+
+    current.value = version;
+
+    if (browser.name === 'Chrome') {
+      const platform = this.data.os.name === 'Android' ? 'mobile' : 'desktop';
+
+      if (Chrome.getChannel(platform, version) === 'beta') {
+        browser.channel = 'Beta';
+      }
+    }
+  }
+
+  /**
+   * Return the brands of a Sec-CH-UA list as brand => version
+   */
+  static parseBrands(header: string | undefined): Map<string, string> {
+    const result = new Map<string, string>();
+
+    if (header === undefined) {
+      return result;
+    }
+
+    for (const item of StructuredField.parseList(header)) {
+      if (!result.has(item.value)) {
+        const version = typeof item.params.v === 'string' ? item.params.v : '';
+        result.set(item.value, VERSION.test(version) ? version : '');
+      }
+    }
+
+    return result;
+  }
+
+  /* Operating system version, from Sec-CH-UA-Platform and Sec-CH-UA-Platform-Version */
+
+  detectOperatingSystem(): void {
+    const platform = StructuredField.parseString(this.hints['sec-ch-ua-platform']);
+    const version = StructuredField.parseString(this.hints['sec-ch-ua-platform-version']);
+
+    if (platform === null || version === null || !VERSION.test(version)) {
+      return;
+    }
+
+    const os = this.data.os;
+
+    /* Windows reports the Windows.Foundation.UniversalApiContract version: 1 to 10 is Windows 10, 13 and up is Windows 11 */
+
+    if (platform === 'Windows' && os.name === 'Windows' && os.version && os.version.value === '10.0') {
+      const number = parseInt(major(version), 10);
+
+      if (number >= 13) {
+        os.version = new Version({ value: '10.0', alias: '11' });
+      } else if (number >= 1) {
+        os.version = new Version({ value: '10.0', alias: '10' });
+      }
+    }
+
+    /* Chromium freezes macOS at 10.15.7 */
+
+    if (platform === 'macOS' && os.name === 'OS X' && (!os.version || os.version.value === '10.15.7')) {
+      os.version = new Version({ value: version, details: 2 });
+    }
+
+    /* Chromium freezes Android at 10 in the reduced User-Agent, together with the model K */
+
+    if (platform === 'Android' && os.name === 'Android' && /Android 10; K\)/u.test(this.useragent)) {
+      os.version = new Version({ value: version.replace(/(\.0)+$/, '') });
+    }
+  }
+}
+
+export = ClientHints;

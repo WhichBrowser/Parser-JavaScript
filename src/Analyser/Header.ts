@@ -1,6 +1,8 @@
 import Constants = require('../constants');
+import Version = require('../model/Version');
 import Baidu = require('./Header/Baidu');
 import BrowserId = require('./Header/BrowserId');
+import ClientHints = require('./Header/ClientHints');
 import OperaMini = require('./Header/OperaMini');
 import Puffin = require('./Header/Puffin');
 import UCBrowserNew = require('./Header/UCBrowserNew');
@@ -73,6 +75,17 @@ class Header {
       Header.analyseWapProfile.call(this, header);
     }
 
+    /* Windows NT 10.0 is Windows 10 or Windows 11, this runs before the Client Hints which can tell them apart */
+
+    Header.analyseWindowsVersion.call(this);
+
+    /* Analyse User-Agent Client Hints headers */
+
+    const hints = Header.getClientHints.call(this);
+    if (Object.keys(hints).length) {
+      Header.analyseClientHints.call(this, hints);
+    }
+
     return this;
   }
 
@@ -108,6 +121,41 @@ class Header {
     new Wap(header, this.data);
   }
 
+  static analyseClientHints(this: AnalyserRootContext, hints: Record<string, string>): void {
+    new ClientHints(hints, this.data, Header.getHeader.call(this, 'User-Agent'));
+  }
+
+  /**
+   * The User-Agent reports Windows 11 as Windows NT 10.0, so for browsers released
+   * after Windows 11 (October 2021) the version is either 10 or 11. Older browsers
+   * keep Windows 10, which is the only version they can run on.
+   */
+  static analyseWindowsVersion(this: AnalyserRootContext): void {
+    const os = this.data.os;
+
+    if (os.name !== 'Windows' || !os.version || os.version.value !== '10.0' || os.version.alias !== '10') {
+      return;
+    }
+
+    let recent = false;
+    let match;
+
+    if (
+      this.data.isEngine('Blink') &&
+      (match = /Chrome\/([0-9]+)/u.exec(Header.getHeader.call(this, 'User-Agent') || ''))
+    ) {
+      recent = parseInt(match[1], 10) >= 94;
+    }
+
+    if (this.data.isEngine('Gecko') && this.data.engine.version) {
+      recent = this.data.engine.version.is('>=', '93');
+    }
+
+    if (recent) {
+      os.version = new Version({ value: '10.0', alias: '10/11' });
+    }
+  }
+
   static additionalUserAgent(this: AnalyserRootContext, ua: string): void {
     const Parser = require('../Parser');
     const extra = new Parser(ua);
@@ -121,6 +169,21 @@ class Header {
         this.data.device = extra.device;
       }
     }
+  }
+
+  static getClientHints(this: AnalyserRootContext): Record<string, string> {
+    const hints: Record<string, string> = {};
+
+    for (const header of Object.keys(this.headers)) {
+      const name = header.toLowerCase();
+      const value = this.headers[header];
+
+      if (name.startsWith('sec-ch-ua') && !(name in hints) && typeof value === 'string') {
+        hints[name] = value.substring(0, 1024);
+      }
+    }
+
+    return hints;
   }
 
   static getHeader(this: AnalyserRootContext, h: string): string | undefined {
