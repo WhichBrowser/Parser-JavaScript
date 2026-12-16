@@ -1,5 +1,7 @@
 import Constants = require('../../constants');
 import Chrome = require('../../data/Chrome');
+import DeviceModels = require('../../data/DeviceModels');
+import Device = require('../../model/Device');
 import Main = require('../../model/Main');
 import Using = require('../../model/Using');
 import Version = require('../../model/Version');
@@ -49,6 +51,20 @@ const BRANDS: Record<string, BrandDefinition> = {
  */
 const GENERIC = ['Chrome', 'Chromium', 'Edge'];
 
+/**
+ * Sec-CH-UA-Form-Factors values and their device type, most specific first: a
+ * list can carry several, such as "Desktop", "XR" for Galaxy XR.
+ */
+const FORM_FACTORS: Array<[string, string]> = [
+  ['XR', Constants.deviceType.HEADSET],
+  ['EInk', Constants.deviceType.EREADER],
+  ['Watch', Constants.deviceType.WATCH],
+  ['Automotive', Constants.deviceType.CAR],
+  ['Tablet', Constants.deviceType.TABLET],
+  ['Mobile', Constants.deviceType.MOBILE],
+  ['Desktop', Constants.deviceType.DESKTOP],
+];
+
 const VERSION = /^[0-9]+(\.[0-9]+)*$/;
 
 const major = (version: string | undefined | null): string => ('' + (version ?? '')).split('.')[0];
@@ -84,6 +100,7 @@ class ClientHints {
 
     this.detectBrowser();
     this.detectOperatingSystem();
+    this.detectDevice();
   }
 
   /* Browser name and version, from Sec-CH-UA and Sec-CH-UA-Full-Version-List */
@@ -247,6 +264,70 @@ class ClientHints {
     if (platform === 'Android' && os.name === 'Android' && /Android 10; K\)/u.test(this.useragent)) {
       os.version = new Version({ value: version.replace(/(\.0)+$/, '') });
     }
+  }
+
+  /* Device model, from Sec-CH-UA-Model, and device type, from Sec-CH-UA-Form-Factors */
+
+  detectDevice(): void {
+    this.detectModel();
+    this.detectFormFactor();
+  }
+
+  /**
+   * Chromium replaces the Android model with K in its reduced User-Agent, and sends it
+   * in Sec-CH-UA-Model. The model goes through the device database, like a model in
+   * the User-Agent, and is shown as it is if the database does not know it.
+   */
+  detectModel(): void {
+    const platform = StructuredField.parseString(this.hints['sec-ch-ua-platform']);
+    let model = StructuredField.parseString(this.hints['sec-ch-ua-model']);
+
+    if (platform !== 'Android' || this.data.os.name !== 'Android' || model === null || model.trim() === '') {
+      return;
+    }
+
+    if (this.data.device.model) {
+      return;
+    }
+
+    model = model.trim();
+
+    this.data.device.model = model;
+    this.data.device.identified |= Constants.id.PATTERN;
+
+    const device = DeviceModels.identify('android', model);
+
+    if (device.identified) {
+      device.identified |= this.data.device.identified;
+      this.data.device = device;
+    }
+  }
+
+  /**
+   * Chromium sends the same desktop-class User-Agent for desktops, large tablets, Samsung
+   * DeX and headsets, so the form factor replaces a desktop type. A type the User-Agent
+   * states otherwise stays.
+   */
+  detectFormFactor(): void {
+    const values = StructuredField.parseList(this.hints['sec-ch-ua-form-factors']).map((item) => item.value);
+    const match = FORM_FACTORS.find(([formFactor]) => values.includes(formFactor));
+
+    if (!match) {
+      return;
+    }
+
+    const type = match[1];
+    const current = this.data.device.type;
+
+    if (current === type) {
+      return;
+    }
+
+    if (current && current !== Constants.deviceType.DESKTOP) {
+      return;
+    }
+
+    this.data.device = new Device({ type });
   }
 }
 

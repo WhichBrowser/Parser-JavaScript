@@ -65,6 +65,51 @@ describe('Client Hints', () => {
       }
     });
 
+    it('keeps a model the User-Agent names', () => {
+      const result = new Parser({
+        'User-Agent':
+          'Mozilla/5.0 (Linux; Android 10; SM-G960F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+        'Sec-CH-UA-Platform': '"Android"',
+        'Sec-CH-UA-Model': '"Pixel 8"',
+      });
+
+      expect(result.device.manufacturer).to.equal('Samsung');
+      expect(result.device.model).to.equal('Galaxy S9');
+    });
+
+    it('reads the model only on Android', () => {
+      const result = new Parser({
+        'User-Agent':
+          'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+        'Sec-CH-UA-Platform': '"Linux"',
+        'Sec-CH-UA-Model': '"SM-A125U"',
+      });
+
+      expect(result.toString()).to.equal('Chrome 140 on Android 10');
+    });
+
+    it('picks the most specific form factor, in any order', () => {
+      for (const formFactors of ['"Desktop", "XR"', '"XR", "Desktop"']) {
+        const result = new Parser({
+          'User-Agent':
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+          'Sec-CH-UA-Form-Factors': formFactors,
+        });
+
+        expect(result.device.type).to.equal('headset');
+      }
+    });
+
+    it('does not replace a mobile type with the form factor', () => {
+      const result = new Parser({
+        'User-Agent':
+          'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+        'Sec-CH-UA-Form-Factors': '"XR"',
+      });
+
+      expect(result.device.type).to.equal('mobile');
+    });
+
     it('does not change another engine', () => {
       const result = new Parser({
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:135.0) Gecko/20100101 Firefox/135.0',
