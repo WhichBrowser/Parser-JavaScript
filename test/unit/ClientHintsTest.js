@@ -1,6 +1,8 @@
 const { describe, it } = (exports.lab = require('@hapi/lab').script());
 const expect = require('@hapi/code').expect;
 const Parser = require('../../src/Parser');
+const Main = require('../../src/model/Main');
+const ClientHints = require('../../src/Analyser/Header/ClientHints');
 const StructuredField = require('../../src/Analyser/Header/ClientHints/StructuredField');
 
 describe('Client Hints', () => {
@@ -63,6 +65,75 @@ describe('Client Hints', () => {
         const result = new Parser({ 'User-Agent': useragent, 'Sec-CH-UA': brands });
         expect(result.toString()).to.equal('DuckDuckGo 132 on Windows 10/11');
       }
+    });
+
+    it('keeps a model the User-Agent names', () => {
+      const result = new Parser({
+        'User-Agent':
+          'Mozilla/5.0 (Linux; Android 10; SM-G960F) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+        'Sec-CH-UA-Platform': '"Android"',
+        'Sec-CH-UA-Model': '"Pixel 8"',
+      });
+
+      expect(result.device.manufacturer).to.equal('Samsung');
+      expect(result.device.model).to.equal('Galaxy S9');
+    });
+
+    it('reads the model only on Android', () => {
+      const result = new Parser({
+        'User-Agent':
+          'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+        'Sec-CH-UA-Platform': '"Linux"',
+        'Sec-CH-UA-Model': '"SM-A125U"',
+      });
+
+      expect(result.toString()).to.equal('Chrome 140 on Android 10');
+    });
+
+    it('picks the most specific form factor, in any order', () => {
+      for (const formFactors of ['"Desktop", "XR"', '"XR", "Desktop"']) {
+        const result = new Parser({
+          'User-Agent':
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+          'Sec-CH-UA-Form-Factors': formFactors,
+        });
+
+        expect(result.device.type).to.equal('headset');
+      }
+    });
+
+    it('keeps the manufacturer and model when the form factor changes the type', () => {
+      const data = new Main();
+      data.engine.name = 'Blink';
+      data.device.set({ type: 'desktop', manufacturer: 'Lenovo', model: 'ThinkPad X13' });
+
+      new ClientHints({ 'sec-ch-ua-form-factors': '"Tablet"' }, data);
+
+      expect(data.device.type).to.equal('tablet');
+      expect(data.device.manufacturer).to.equal('Lenovo');
+      expect(data.device.model).to.equal('ThinkPad X13');
+    });
+
+    it('drops the Samsung DeX guess for another form factor only', () => {
+      const useragent =
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Safari/537.36';
+
+      const headset = new Parser({ 'User-Agent': useragent, 'Sec-CH-UA-Form-Factors': '"XR"' });
+      expect(headset.toString()).to.equal('Samsung Internet 29.0 on Android');
+      expect(headset.device.type).to.equal('headset');
+
+      const desktop = new Parser({ 'User-Agent': useragent, 'Sec-CH-UA-Form-Factors': '"Desktop"' });
+      expect(desktop.toString()).to.equal('Samsung Internet 29.0 on a Samsung DeX running Android');
+    });
+
+    it('does not replace a mobile type with the form factor', () => {
+      const result = new Parser({
+        'User-Agent':
+          'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+        'Sec-CH-UA-Form-Factors': '"XR"',
+      });
+
+      expect(result.device.type).to.equal('mobile');
     });
 
     it('refines the version with the deprecated Sec-CH-UA-Full-Version', () => {
