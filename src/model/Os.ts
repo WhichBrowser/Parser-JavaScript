@@ -2,6 +2,9 @@ import NameVersion = require('./primitive/NameVersion');
 import Family = require('./Family');
 import Version = require('./Version');
 
+/** The processor architectures of an operating system */
+type Architecture = 'x86' | 'x86_64' | 'arm' | 'arm64';
+
 interface OsProperties {
   name?: string | null;
   alias?: string | null;
@@ -10,7 +13,7 @@ interface OsProperties {
   edition?: string | null;
   hidden?: boolean;
   build?: string | null;
-  architecture?: string | null;
+  architecture?: Architecture | null;
 }
 
 /**
@@ -23,8 +26,8 @@ class Os extends NameVersion {
   edition?: string | null;
   hidden?: boolean;
   build?: string | null;
-  /** The processor architecture: x86, x86_64, arm or arm64. Only set from the User-Agent Client Hints */
-  architecture?: string | null;
+  /** The processor architecture. Only set from the User-Agent Client Hints */
+  architecture?: Architecture | null;
 
   /**
    * constructor

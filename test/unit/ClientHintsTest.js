@@ -213,6 +213,7 @@ describe('Client Hints', () => {
         expect(
           architecture({ 'Sec-CH-UA-Arch': '"x86"', 'Sec-CH-UA-Bitness': '"32"', 'Sec-CH-UA-WoW64': '?1' })
         ).to.equal('x86_64');
+        expect(architecture({ 'Sec-CH-UA-Arch': '"x86"', 'Sec-CH-UA-WoW64': '?1' })).to.equal('x86_64');
       });
 
       it('needs the hints', () => {

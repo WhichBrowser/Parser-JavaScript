@@ -1,9 +1,12 @@
 import Constants = require('../../constants');
 import DeviceModels = require('../../data/DeviceModels');
 import Main = require('../../model/Main');
+import type Os = require('../../model/Os');
 import Using = require('../../model/Using');
 import Version = require('../../model/Version');
 import StructuredField = require('./ClientHints/StructuredField');
+
+type Architecture = NonNullable<Os['architecture']>;
 
 interface BrandDefinition {
   name?: string;
@@ -68,7 +71,7 @@ const PLATFORMS: Record<string, string> = {
  * Android ABIs, which Sec-CH-UA-Arch can list instead of an architecture, most preferred
  * first, such as "[arm64-v8a, armeabi-v7a, armeabi]"
  */
-const ABIS: Record<string, string> = {
+const ABIS: Record<string, Architecture> = {
   'arm64-v8a': 'arm64',
   'armeabi-v7a': 'arm',
   armeabi: 'arm',
@@ -323,16 +326,10 @@ class ClientHints {
    * and Sec-CH-UA-WoW64. Chromium freezes the User-Agent at Win64; x64 on every Windows
    * computer, so the architecture is only set from the hints, and only when the platform
    * hint names the same operating system as the User-Agent. A 32-bit browser on 64-bit
-   * Windows reports WoW64, and the operating system is then x86_64.
+   * Windows reports WoW64, and the operating system is then x86_64, whatever the bitness.
    */
   detectArchitecture(): void {
-    const platform = StructuredField.parseString(this.hints['sec-ch-ua-platform']);
-
-    if (
-      platform === null ||
-      !Object.prototype.hasOwnProperty.call(PLATFORMS, platform) ||
-      this.data.os.name !== PLATFORMS[platform]
-    ) {
+    if (!this.platformMatches()) {
       return;
     }
 
@@ -342,10 +339,10 @@ class ClientHints {
 
     /* A list of Android ABIs names the architecture with its first, preferred, entry */
 
-    const abis = /^\[([^,\]]*)/.exec(arch);
+    const abiList = /^\[([^,\]]*)/.exec(arch);
 
-    if (abis) {
-      const abi = abis[1].trim();
+    if (abiList) {
+      const abi = abiList[1].trim();
 
       if (Object.prototype.hasOwnProperty.call(ABIS, abi)) {
         this.data.os.architecture = ABIS[abi];
@@ -358,7 +355,7 @@ class ClientHints {
       return;
     }
 
-    let architecture: string | null = null;
+    let architecture: Architecture | null = null;
 
     if (arch === 'x86' && wow64 === true) {
       architecture = 'x86_64';
