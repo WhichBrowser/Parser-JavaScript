@@ -693,6 +693,7 @@ class Os {
             !this.data.os.version ||
             this.data.os.version === null ||
             this.data.os.version.value === null ||
+            this.data.os.version.value === undefined ||
             version.toFloat() < this.data.os.version.toFloat()
           ) {
             this.data.os.version = version;
