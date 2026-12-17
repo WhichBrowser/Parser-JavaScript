@@ -1,6 +1,5 @@
 import Constants = require('../../constants');
 import DeviceModels = require('../../data/DeviceModels');
-import Device = require('../../model/Device');
 import Main = require('../../model/Main');
 import Using = require('../../model/Using');
 import Version = require('../../model/Version');
@@ -115,7 +114,8 @@ class ClientHints {
 
     this.detectBrowser();
     this.detectOperatingSystem();
-    this.detectDevice();
+    this.detectModel();
+    this.detectFormFactor();
   }
 
   /* Browser name and version, from Sec-CH-UA and Sec-CH-UA-Full-Version-List */
@@ -305,23 +305,15 @@ class ClientHints {
     }
   }
 
-  /* Device model, from Sec-CH-UA-Model, and device type, from Sec-CH-UA-Form-Factors */
-
-  detectDevice(): void {
-    this.detectModel();
-    this.detectFormFactor();
-  }
-
   /**
-   * Chromium replaces the Android model with K in its reduced User-Agent, and sends it
+   * Device model, from Sec-CH-UA-Model. Chromium replaces the Android model with K in its reduced User-Agent, and sends it
    * in Sec-CH-UA-Model. The model goes through the device database, like a model in
    * the User-Agent, and is shown as it is if the database does not know it.
    */
   detectModel(): void {
-    const platform = StructuredField.parseString(this.hints['sec-ch-ua-platform']);
     let model = StructuredField.parseString(this.hints['sec-ch-ua-model']);
 
-    if (platform !== 'Android' || this.data.os.name !== 'Android' || model === null || model.trim() === '') {
+    if (!this.platformMatches('Android') || model === null || model.trim() === '') {
       return;
     }
 
@@ -343,9 +335,10 @@ class ClientHints {
   }
 
   /**
-   * Chromium sends the same desktop-class User-Agent for desktops, large tablets, Samsung
-   * DeX and headsets, so the form factor replaces a desktop type. A type the User-Agent
-   * states otherwise stays.
+   * Device type, from Sec-CH-UA-Form-Factors. Chromium sends the same desktop-class
+   * User-Agent for desktops, large tablets, Samsung DeX and headsets, so the form factor
+   * replaces a desktop or missing type, and keeps the manufacturer and model. A type the
+   * User-Agent states otherwise stays.
    */
   detectFormFactor(): void {
     const values = StructuredField.parseList(this.hints['sec-ch-ua-form-factors']).map((item) => item.value);
@@ -366,7 +359,13 @@ class ClientHints {
       return;
     }
 
-    this.data.device = new Device({ type });
+    /* Samsung Internet guesses Samsung DeX from its desktop-class User-Agent, which another form factor rules out */
+
+    if (this.data.device.manufacturer === 'Samsung' && this.data.device.model === 'DeX') {
+      this.data.device.reset();
+    }
+
+    this.data.device.type = type;
   }
 }
 
