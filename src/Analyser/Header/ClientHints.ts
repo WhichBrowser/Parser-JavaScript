@@ -1,7 +1,5 @@
 import Constants = require('../../constants');
-import Chrome = require('../../data/Chrome');
 import DeviceModels = require('../../data/DeviceModels');
-import Device = require('../../model/Device');
 import Main = require('../../model/Main');
 import Using = require('../../model/Using');
 import Version = require('../../model/Version');
@@ -114,40 +112,39 @@ class ClientHints {
   data: Main;
   hints: Record<string, string>;
   useragent: string;
+  platform: string | null;
 
   constructor(hints: Record<string, string>, data: Main, useragent = '') {
     this.data = data;
     this.hints = hints;
     this.useragent = useragent || '';
+    this.platform = StructuredField.parseString(hints['sec-ch-ua-platform']);
 
     if (this.data.engine.name !== 'Blink') {
-      return;
-    }
-
-    if (this.data.device.type === Constants.deviceType.BOT) {
       return;
     }
 
     this.detectBrowser();
     this.detectOperatingSystem();
     this.detectArchitecture();
-    this.detectDevice();
+    this.detectModel();
+    this.detectFormFactor();
   }
 
   /* Browser name and version, from Sec-CH-UA and Sec-CH-UA-Full-Version-List */
 
   detectBrowser(): void {
     const brands = ClientHints.parseBrands(this.hints['sec-ch-ua']);
-    const full = ClientHints.parseBrands(this.hints['sec-ch-ua-full-version-list']);
+    const fullVersions = ClientHints.parseBrands(this.hints['sec-ch-ua-full-version-list']);
 
-    const best = Object.keys(BRANDS).find((brand) => brands.has(brand) || full.has(brand));
+    const best = Object.keys(BRANDS).find((brand) => brands.has(brand) || fullVersions.has(brand));
 
     if (best === undefined) {
       return;
     }
 
     const definition = BRANDS[best];
-    const fullVersion = full.get(best) || this.getFullVersion(brands.get(best) || '');
+    const fullVersion = fullVersions.get(best) || this.getFullVersion(brands.get(best) || '');
     const version = fullVersion || brands.get(best) || null;
 
     if (definition.using) {
@@ -163,14 +160,14 @@ class ClientHints {
    * It carries the full version of the browser, so it only counts when it belongs to the
    * same release as the brand version.
    */
-  getFullVersion(significant: string): string | null {
+  getFullVersion(brandVersion: string): string | null {
     const version = StructuredField.parseString(this.hints['sec-ch-ua-full-version']);
 
-    if (version === null || !VERSION.test(version) || significant === '') {
+    if (version === null || !VERSION.test(version) || brandVersion === '') {
       return null;
     }
 
-    if (major(version) !== major(significant)) {
+    if (major(version) !== major(brandVersion)) {
       return null;
     }
 
@@ -239,25 +236,16 @@ class ClientHints {
 
   /**
    * Replace a version from the User-Agent with the full version of the same release.
-   * Chromium reduces its version to MAJOR.0.0.0, which also hides the release channel.
+   * Chromium reduces its version to MAJOR.0.0.0.
    */
   refineVersion(version: string | null): void {
-    const browser = this.data.browser;
-    const current = browser.version;
+    const current = this.data.browser.version;
 
     if (version === null || !current || major(version) !== major(current.value)) {
       return;
     }
 
     current.value = version;
-
-    if (browser.name === 'Chrome') {
-      const platform = this.data.os.name === 'Android' ? 'mobile' : 'desktop';
-
-      if (Chrome.getChannel(platform, version) === 'beta') {
-        browser.channel = 'Beta';
-      }
-    }
   }
 
   /**
@@ -280,39 +268,52 @@ class ClientHints {
     return result;
   }
 
+  /**
+   * Whether Sec-CH-UA-Platform names the operating system the User-Agent analysis found,
+   * and, when a platform is given, whether it is that platform
+   */
+  platformMatches(platform?: string): boolean {
+    if (this.platform === null || !Object.prototype.hasOwnProperty.call(PLATFORMS, this.platform)) {
+      return false;
+    }
+
+    if (platform !== undefined && this.platform !== platform) {
+      return false;
+    }
+
+    return this.data.os.name === PLATFORMS[this.platform];
+  }
+
   /* Operating system version, from Sec-CH-UA-Platform and Sec-CH-UA-Platform-Version */
 
   detectOperatingSystem(): void {
-    const platform = StructuredField.parseString(this.hints['sec-ch-ua-platform']);
     const version = StructuredField.parseString(this.hints['sec-ch-ua-platform-version']);
 
-    if (platform === null || version === null || !VERSION.test(version)) {
+    if (!this.platformMatches() || version === null || !VERSION.test(version)) {
       return;
     }
 
     const os = this.data.os;
 
-    /* Windows reports the Windows.Foundation.UniversalApiContract version: 1 to 10 is Windows 10, 13 and up is Windows 11 */
+    /*
+     * Windows reports the Windows.Foundation.UniversalApiContract version: 13 and up is
+     * Windows 11, 1 to 10 is Windows 10. 0 is Windows 7, 8 or 8.1, which a browser that
+     * sends Windows NT 10.0 does not identify, so it keeps the Windows 10 the User-Agent gives.
+     */
 
-    if (platform === 'Windows' && os.name === 'Windows' && os.version && os.version.value === '10.0') {
-      const number = parseInt(major(version), 10);
-
-      if (number >= 13) {
-        os.version = new Version({ value: '10.0', alias: '11' });
-      } else if (number >= 1) {
-        os.version = new Version({ value: '10.0', alias: '10' });
-      }
+    if (this.platform === 'Windows' && os.version && os.version.value === '10.0') {
+      os.version = new Version({ value: '10.0', alias: parseInt(major(version), 10) >= 13 ? '11' : '10' });
     }
 
     /* Chromium freezes macOS at 10.15.7 */
 
-    if (platform === 'macOS' && os.name === 'OS X' && (!os.version || os.version.value === '10.15.7')) {
+    if (this.platform === 'macOS' && os.version && os.version.value === '10.15.7') {
       os.version = new Version({ value: version, details: 2 });
     }
 
     /* Chromium freezes Android at 10 in the reduced User-Agent, together with the model K */
 
-    if (platform === 'Android' && os.name === 'Android' && /Android 10; K\)/u.test(this.useragent)) {
+    if (this.platform === 'Android' && /Android 10; K\)/u.test(this.useragent)) {
       os.version = new Version({ value: version.replace(/(\.0)+$/, '') });
     }
   }
@@ -372,23 +373,15 @@ class ClientHints {
     }
   }
 
-  /* Device model, from Sec-CH-UA-Model, and device type, from Sec-CH-UA-Form-Factors */
-
-  detectDevice(): void {
-    this.detectModel();
-    this.detectFormFactor();
-  }
-
   /**
-   * Chromium replaces the Android model with K in its reduced User-Agent, and sends it
+   * Device model, from Sec-CH-UA-Model. Chromium replaces the Android model with K in its reduced User-Agent, and sends it
    * in Sec-CH-UA-Model. The model goes through the device database, like a model in
    * the User-Agent, and is shown as it is if the database does not know it.
    */
   detectModel(): void {
-    const platform = StructuredField.parseString(this.hints['sec-ch-ua-platform']);
     let model = StructuredField.parseString(this.hints['sec-ch-ua-model']);
 
-    if (platform !== 'Android' || this.data.os.name !== 'Android' || model === null || model.trim() === '') {
+    if (!this.platformMatches('Android') || model === null || model.trim() === '') {
       return;
     }
 
@@ -410,9 +403,10 @@ class ClientHints {
   }
 
   /**
-   * Chromium sends the same desktop-class User-Agent for desktops, large tablets, Samsung
-   * DeX and headsets, so the form factor replaces a desktop type. A type the User-Agent
-   * states otherwise stays.
+   * Device type, from Sec-CH-UA-Form-Factors. Chromium sends the same desktop-class
+   * User-Agent for desktops, large tablets, Samsung DeX and headsets, so the form factor
+   * replaces a desktop or missing type, and keeps the manufacturer and model. A type the
+   * User-Agent states otherwise stays.
    */
   detectFormFactor(): void {
     const values = StructuredField.parseList(this.hints['sec-ch-ua-form-factors']).map((item) => item.value);
@@ -433,7 +427,13 @@ class ClientHints {
       return;
     }
 
-    this.data.device = new Device({ type });
+    /* Samsung Internet guesses Samsung DeX from its desktop-class User-Agent, which another form factor rules out */
+
+    if (this.data.device.manufacturer === 'Samsung' && this.data.device.model === 'DeX') {
+      this.data.device.reset();
+    }
+
+    this.data.device.type = type;
   }
 }
 

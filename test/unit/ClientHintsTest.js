@@ -1,6 +1,8 @@
 const { describe, it } = (exports.lab = require('@hapi/lab').script());
 const expect = require('@hapi/code').expect;
 const Parser = require('../../src/Parser');
+const Main = require('../../src/model/Main');
+const ClientHints = require('../../src/Analyser/Header/ClientHints');
 const StructuredField = require('../../src/Analyser/Header/ClientHints/StructuredField');
 
 describe('Client Hints', () => {
@@ -98,6 +100,30 @@ describe('Client Hints', () => {
 
         expect(result.device.type).to.equal('headset');
       }
+    });
+
+    it('keeps the manufacturer and model when the form factor changes the type', () => {
+      const data = new Main();
+      data.engine.name = 'Blink';
+      data.device.set({ type: 'desktop', manufacturer: 'Lenovo', model: 'ThinkPad X13' });
+
+      new ClientHints({ 'sec-ch-ua-form-factors': '"Tablet"' }, data);
+
+      expect(data.device.type).to.equal('tablet');
+      expect(data.device.manufacturer).to.equal('Lenovo');
+      expect(data.device.model).to.equal('ThinkPad X13');
+    });
+
+    it('drops the Samsung DeX guess for another form factor only', () => {
+      const useragent =
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Safari/537.36';
+
+      const headset = new Parser({ 'User-Agent': useragent, 'Sec-CH-UA-Form-Factors': '"XR"' });
+      expect(headset.toString()).to.equal('Samsung Internet 29.0 on Android');
+      expect(headset.device.type).to.equal('headset');
+
+      const desktop = new Parser({ 'User-Agent': useragent, 'Sec-CH-UA-Form-Factors': '"Desktop"' });
+      expect(desktop.toString()).to.equal('Samsung Internet 29.0 on a Samsung DeX running Android');
     });
 
     it('does not replace a mobile type with the form factor', () => {
@@ -264,6 +290,30 @@ describe('Client Hints', () => {
       });
 
       expect(result.toString()).to.equal('Chrome 140 on Windows 10/11');
+    });
+
+    it('keeps Windows 10 for the platform version of Windows 7, 8 or 8.1', () => {
+      const result = new Parser({
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+        'Sec-CH-UA': '"Chromium";v="140", "Google Chrome";v="140", "Not=A?Brand";v="24"',
+        'Sec-CH-UA-Platform': '"Windows"',
+        'Sec-CH-UA-Platform-Version': '"0.3.0"',
+      });
+
+      expect(result.toString()).to.equal('Chrome 140 on Windows 10');
+    });
+
+    it('sets the macOS version only over the frozen 10.15.7', () => {
+      const result = new Parser({
+        'User-Agent':
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+        'Sec-CH-UA': '"Chromium";v="140", "Google Chrome";v="140", "Not=A?Brand";v="24"',
+        'Sec-CH-UA-Platform': '"macOS"',
+        'Sec-CH-UA-Platform-Version': '"15.0.0"',
+      });
+
+      expect(result.os.version).to.not.exist();
     });
 
     it('does not rename a browser the User-Agent identifies', () => {
