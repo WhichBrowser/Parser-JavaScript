@@ -78,6 +78,9 @@ const major = (version: string | undefined | null): string => ('' + (version ?? 
  * the User-Agent states unless that value is one Chromium freezes in its reduced
  * User-Agent (the Chrome version, Android 10, macOS 10.15.7, Windows NT 10.0).
  *
+ * Sec-CH-UA-Mobile is not read: it states a preference for a mobile experience,
+ * which a desktop browser can also send, not what the device is.
+ *
  * @internal
  */
 class ClientHints {
@@ -116,14 +119,34 @@ class ClientHints {
     }
 
     const definition = BRANDS[best];
-    const version = full.get(best) || brands.get(best) || null;
+    const fullVersion = full.get(best) || this.getFullVersion(brands.get(best) || '');
+    const version = fullVersion || brands.get(best) || null;
 
     if (definition.using) {
       this.applyUsing(definition.using, version);
       return;
     }
 
-    this.applyBrowser(definition, version, !!full.get(best));
+    this.applyBrowser(definition, version, !!fullVersion);
+  }
+
+  /**
+   * Sec-CH-UA-Full-Version is the deprecated hint that Sec-CH-UA-Full-Version-List replaces.
+   * It carries the full version of the browser, so it only counts when it belongs to the
+   * same release as the brand version.
+   */
+  getFullVersion(significant: string): string | null {
+    const version = StructuredField.parseString(this.hints['sec-ch-ua-full-version']);
+
+    if (version === null || !VERSION.test(version) || significant === '') {
+      return null;
+    }
+
+    if (major(version) !== major(significant)) {
+      return null;
+    }
+
+    return version;
   }
 
   applyUsing(name: string, version: string | null): void {

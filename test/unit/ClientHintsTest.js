@@ -110,6 +110,36 @@ describe('Client Hints', () => {
       expect(result.device.type).to.equal('mobile');
     });
 
+    it('refines the version with the deprecated Sec-CH-UA-Full-Version', () => {
+      /* The Sec-CH-UA-Full-Version example from MDN */
+      const headers = {
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.0.0 Safari/537.36',
+        'Sec-CH-UA': '" Not A;Brand";v="99", "Chromium";v="96", "Google Chrome";v="96"',
+        'Sec-CH-UA-Mobile': '?0',
+        'Sec-CH-UA-Full-Version': '"96.0.4664.110"',
+        'Sec-CH-UA-Platform': '"Windows"',
+      };
+
+      expect(new Parser(headers).browser.version.value).to.equal('96.0.4664.110');
+
+      headers['Sec-CH-UA-Full-Version'] = '"95.0.4638.69"';
+      expect(new Parser(headers).browser.version.value).to.equal('96.0.0.0');
+    });
+
+    it('prefers the full version list over the deprecated Sec-CH-UA-Full-Version', () => {
+      const result = new Parser({
+        'User-Agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/98.0.0.0 Safari/537.36',
+        'Sec-CH-UA': '" Not A;Brand";v="99", "Chromium";v="98", "Google Chrome";v="98"',
+        'Sec-CH-UA-Full-Version': '"98.0.4750.1"',
+        'Sec-CH-UA-Full-Version-List':
+          '" Not A;Brand";v="99.0.0.0", "Chromium";v="98.0.4750.0", "Google Chrome";v="98.0.4750.0"',
+      });
+
+      expect(result.browser.version.value).to.equal('98.0.4750.0');
+    });
+
     it('does not change another engine', () => {
       const result = new Parser({
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:135.0) Gecko/20100101 Firefox/135.0',
