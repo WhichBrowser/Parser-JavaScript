@@ -1,3 +1,8 @@
+#### Unreleased
+
+- **Fixes:**
+  * A browser that Client Hints rename, such as Brave, keeps the Chrome `browser.family` the useragent string gives, like Edge, Opera and Vivaldi. With it the frozen macOS 10.15.7 of Chromium is hidden for these browsers too when `Sec-CH-UA-Platform-Version` is not sent: Brave on a Mac is reported as `macOS`, not `macOS Catalina 10.15`
+
 #### 0.11.0 (2026-12-17)
 
 - **Features:**

@@ -228,8 +228,13 @@ class ClientHints {
       }
     }
 
+    /* The browser keeps the Chrome family the User-Agent gives, like the Chromium browsers the User-Agent names */
+
+    const family = browser.family;
+
     browser.reset({
       name,
+      family,
       type: Constants.browserType.BROWSER,
       stock: false,
       channel: '',
