@@ -75,15 +75,19 @@ class Header {
       Header.analyseWapProfile.call(this, header);
     }
 
-    /* Windows NT 10.0 is Windows 10 or Windows 11, this runs before the Client Hints which can tell them apart */
+    /* The Windows 10/11 rule and the Client Hints describe the browser of a person, never a bot */
 
-    Header.analyseWindowsVersion.call(this);
+    if (this.data.device.type !== Constants.deviceType.BOT) {
+      /* Windows NT 10.0 is Windows 10 or Windows 11, this runs before the Client Hints which can tell them apart */
 
-    /* Analyse User-Agent Client Hints headers */
+      Header.analyseWindowsVersion.call(this);
 
-    const hints = Header.getClientHints.call(this);
-    if (Object.keys(hints).length) {
-      Header.analyseClientHints.call(this, hints);
+      /* Analyse User-Agent Client Hints headers */
+
+      const hints = Header.getClientHints.call(this);
+      if (Object.keys(hints).length) {
+        Header.analyseClientHints.call(this, hints);
+      }
     }
 
     return this;
@@ -126,18 +130,16 @@ class Header {
   }
 
   /**
-   * The User-Agent reports Windows 11 as Windows NT 10.0, so for browsers released
-   * after Windows 11 (October 2021) the version is either 10 or 11. Older browsers
-   * keep Windows 10, which is the only version they can run on.
+   * The User-Agent reports Windows 11 as Windows NT 10.0, so the version is either 10 or 11.
+   * Windows 11 came out in October 2021, when Chrome 94 and Firefox 93 were current: these
+   * versions and later ones report Windows 10/11. Older versions report Windows 10, which is
+   * a guess: they also run on Windows 11 when they were never updated, but most of them
+   * run on the Windows 10 they were installed on.
    */
   static analyseWindowsVersion(this: AnalyserRootContext): void {
     const os = this.data.os;
 
     if (os.name !== 'Windows' || !os.version || os.version.value !== '10.0' || os.version.alias !== '10') {
-      return;
-    }
-
-    if (this.data.device.type === Constants.deviceType.BOT) {
       return;
     }
 

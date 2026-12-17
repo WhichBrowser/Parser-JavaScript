@@ -5,7 +5,7 @@
   * `Sec-CH-UA-Model` gives the Android device model that the reduced useragent string replaces with `K`, mirroring WhichBrowser/Parser-PHP#710. The model goes through the device database like a model in the useragent string, and a model the useragent string names wins. `Sec-CH-UA-Form-Factors` maps to the existing device types (`XR` to `headset`, `EInk` to `ereader`, `Watch`, `Automotive` to `car`, `Tablet`, `Mobile`, `Desktop`) and replaces only a desktop or missing type, so Galaxy XR is a headset and not a Samsung DeX
 
 - **Changes in output:**
-  * Windows NT 10.0 is reported as Windows 10/11 (`os.version.alias` `10/11`) for browsers released after Windows 11: Chromium 94 and later, and Gecko 93 and later, with or without Client Hints. Code that checks for the alias `10` or the text `Windows 10` no longer matches these browsers; `os.version.value` stays `10.0`. Older browsers stay Windows 10, and `Sec-CH-UA-Platform-Version` gives `10` or `11`
+  * Windows NT 10.0 is reported as Windows 10/11 (`os.version.alias` `10/11`) for Chromium 94 and later and Gecko 93 and later, the versions current when Windows 11 came out in October 2021, with or without Client Hints. Code that checks for the alias `10` or the text `Windows 10` no longer matches these browsers; `os.version.value` stays `10.0`. Older versions stay Windows 10: they also run on Windows 11 when never updated, but most of them run on Windows 10. `Sec-CH-UA-Platform-Version` gives `10` or `11`, and keeps `10` when it reports Windows 7, 8 or 8.1
 
 #### 0.10.0 (2026-12-11)
 
