@@ -52,6 +52,17 @@ const BRANDS: Record<string, BrandDefinition> = {
 const GENERIC = ['Chrome', 'Chromium', 'Edge'];
 
 /**
+ * Sec-CH-UA-Platform values and the operating system name the User-Agent analysis uses
+ */
+const PLATFORMS: Record<string, string> = {
+  Windows: 'Windows',
+  macOS: 'OS X',
+  Linux: 'Linux',
+  'Chrome OS': 'Chrome OS',
+  Android: 'Android',
+};
+
+/**
  * Sec-CH-UA-Form-Factors values and their device type, most specific first: a
  * list can carry several, such as "Desktop", "XR" for Galaxy XR.
  */
@@ -100,6 +111,7 @@ class ClientHints {
 
     this.detectBrowser();
     this.detectOperatingSystem();
+    this.detectArchitecture();
     this.detectDevice();
   }
 
@@ -263,6 +275,47 @@ class ClientHints {
 
     if (platform === 'Android' && os.name === 'Android' && /Android 10; K\)/u.test(this.useragent)) {
       os.version = new Version({ value: version.replace(/(\.0)+$/, '') });
+    }
+  }
+
+  /**
+   * Processor architecture of the operating system, from Sec-CH-UA-Arch, Sec-CH-UA-Bitness
+   * and Sec-CH-UA-WoW64. Chromium freezes the User-Agent at Win64; x64 on every Windows
+   * computer, so the architecture is only set from the hints, and only when the platform
+   * hint names the same operating system as the User-Agent. A 32-bit browser on 64-bit
+   * Windows reports WoW64, and the operating system is then x86_64.
+   */
+  detectArchitecture(): void {
+    const platform = StructuredField.parseString(this.hints['sec-ch-ua-platform']);
+
+    if (
+      platform === null ||
+      !Object.prototype.hasOwnProperty.call(PLATFORMS, platform) ||
+      this.data.os.name !== PLATFORMS[platform]
+    ) {
+      return;
+    }
+
+    const arch = StructuredField.parseString(this.hints['sec-ch-ua-arch']);
+    const bitness = StructuredField.parseString(this.hints['sec-ch-ua-bitness']);
+    const wow64 = StructuredField.parseBoolean(this.hints['sec-ch-ua-wow64']);
+
+    if (arch !== 'x86' && arch !== 'arm') {
+      return;
+    }
+
+    let architecture: string | null = null;
+
+    if (arch === 'x86' && wow64 === true) {
+      architecture = 'x86_64';
+    } else if (bitness === '64') {
+      architecture = arch === 'x86' ? 'x86_64' : 'arm64';
+    } else if (bitness === '32') {
+      architecture = arch;
+    }
+
+    if (architecture !== null) {
+      this.data.os.architecture = architecture;
     }
   }
 

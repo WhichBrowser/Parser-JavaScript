@@ -10,6 +10,7 @@ interface OsProperties {
   edition?: string | null;
   hidden?: boolean;
   build?: string | null;
+  architecture?: string | null;
 }
 
 /**
@@ -22,6 +23,8 @@ class Os extends NameVersion {
   edition?: string | null;
   hidden?: boolean;
   build?: string | null;
+  /** The processor architecture: x86, x86_64, arm or arm64. Only set from the User-Agent Client Hints */
+  architecture?: string | null;
 
   /**
    * constructor
@@ -41,6 +44,7 @@ class Os extends NameVersion {
     super.reset();
     this.family = null;
     this.edition = null;
+    this.architecture = null;
     this.hidden = false;
     if (properties) {
       this.set(properties);
@@ -107,6 +111,9 @@ class Os extends NameVersion {
     const versionObj = this.version ? this.version.toObject() : undefined;
     if (versionObj && (typeof versionObj === 'string' ? versionObj.length : Object.keys(versionObj).length)) {
       result.version = versionObj;
+    }
+    if (this.architecture) {
+      result.architecture = this.architecture;
     }
     return result;
   }

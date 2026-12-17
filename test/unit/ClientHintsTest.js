@@ -110,6 +110,56 @@ describe('Client Hints', () => {
       expect(result.device.type).to.equal('mobile');
     });
 
+    describe('architecture', () => {
+      const architecture = (hints) =>
+        new Parser(
+          Object.assign(
+            {
+              'User-Agent':
+                'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+              'Sec-CH-UA-Platform': '"Windows"',
+            },
+            hints
+          )
+        ).os.architecture;
+
+      it('combines Arch and Bitness', () => {
+        expect(architecture({ 'Sec-CH-UA-Arch': '"x86"', 'Sec-CH-UA-Bitness': '"64"' })).to.equal('x86_64');
+        expect(architecture({ 'Sec-CH-UA-Arch': '"x86"', 'Sec-CH-UA-Bitness': '"32"' })).to.equal('x86');
+        expect(architecture({ 'Sec-CH-UA-Arch': '"arm"', 'Sec-CH-UA-Bitness': '"64"' })).to.equal('arm64');
+        expect(architecture({ 'Sec-CH-UA-Arch': '"arm"', 'Sec-CH-UA-Bitness': '"32"' })).to.equal('arm');
+      });
+
+      it('reports x86_64 for a 32-bit browser on 64-bit Windows', () => {
+        expect(
+          architecture({ 'Sec-CH-UA-Arch': '"x86"', 'Sec-CH-UA-Bitness': '"32"', 'Sec-CH-UA-WoW64': '?1' })
+        ).to.equal('x86_64');
+      });
+
+      it('needs the hints', () => {
+        expect(architecture({})).to.not.exist();
+        expect(architecture({ 'Sec-CH-UA-Arch': '"x86"' })).to.not.exist();
+        expect(architecture({ 'Sec-CH-UA-Arch': '""', 'Sec-CH-UA-Bitness': '""' })).to.not.exist();
+        expect(architecture({ 'Sec-CH-UA-Arch': '"mips"', 'Sec-CH-UA-Bitness': '"64"' })).to.not.exist();
+        expect(
+          architecture({ 'Sec-CH-UA-Platform': '"Linux"', 'Sec-CH-UA-Arch': '"x86"', 'Sec-CH-UA-Bitness': '"64"' })
+        ).to.not.exist();
+      });
+
+      it('is not in the readable string', () => {
+        const result = new Parser({
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+          'Sec-CH-UA-Platform': '"Windows"',
+          'Sec-CH-UA-Arch': '"arm"',
+          'Sec-CH-UA-Bitness': '"64"',
+        });
+
+        expect(result.toString()).to.equal('Chrome 140 on Windows 10/11');
+        expect(result.toObject().os.architecture).to.equal('arm64');
+      });
+    });
+
     it('does not change another engine', () => {
       const result = new Parser({
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:135.0) Gecko/20100101 Firefox/135.0',
