@@ -130,6 +130,59 @@ describe('Client Hints', () => {
         expect(architecture({ 'Sec-CH-UA-Arch': '"arm"', 'Sec-CH-UA-Bitness': '"32"' })).to.equal('arm');
       });
 
+      it('accepts any case', () => {
+        /* MDN gives "ARM" as an example value */
+        expect(architecture({ 'Sec-CH-UA-Arch': '"ARM"', 'Sec-CH-UA-Bitness': '"64"' })).to.equal('arm64');
+        expect(architecture({ 'Sec-CH-UA-Arch': '"X86"', 'Sec-CH-UA-Bitness': '"64"' })).to.equal('x86_64');
+      });
+
+      it('reads a list of Android ABIs', () => {
+        const android = (arch, bitness) =>
+          new Parser(
+            Object.assign(
+              {
+                'User-Agent':
+                  'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36',
+                'Sec-CH-UA-Platform': '"Android"',
+                'Sec-CH-UA-Arch': arch,
+              },
+              bitness ? { 'Sec-CH-UA-Bitness': bitness } : {}
+            )
+          ).os.architecture;
+
+        /* The example from MDN */
+        expect(android('"[arm64-v8a, armeabi-v7a, armeabi]"')).to.equal('arm64');
+        expect(android('"[armeabi-v7a, armeabi]"', '"64"')).to.equal('arm');
+        expect(android('"[x86_64, x86]"')).to.equal('x86_64');
+        expect(android('"[mips]"')).to.not.exist();
+      });
+
+      it('applies on every documented platform', () => {
+        const crOS =
+          'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+        const linux =
+          'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+        const mac =
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36';
+
+        for (const [platform, useragent, expected] of [
+          ['"Chrome OS"', crOS, 'x86_64'],
+          ['"Chromium OS"', crOS, 'x86_64'],
+          ['"Linux"', linux, 'x86_64'],
+          ['"macOS"', mac, 'x86_64'],
+          ['"Unknown"', linux, undefined],
+        ]) {
+          const result = new Parser({
+            'User-Agent': useragent,
+            'Sec-CH-UA-Platform': platform,
+            'Sec-CH-UA-Arch': '"x86"',
+            'Sec-CH-UA-Bitness': '"64"',
+          });
+
+          expect(result.os.architecture || undefined, platform).to.equal(expected);
+        }
+      });
+
       it('reports x86_64 for a 32-bit browser on 64-bit Windows', () => {
         expect(
           architecture({ 'Sec-CH-UA-Arch': '"x86"', 'Sec-CH-UA-Bitness': '"32"', 'Sec-CH-UA-WoW64': '?1' })

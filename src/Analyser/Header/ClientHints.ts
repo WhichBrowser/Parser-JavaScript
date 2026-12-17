@@ -52,14 +52,30 @@ const BRANDS: Record<string, BrandDefinition> = {
 const GENERIC = ['Chrome', 'Chromium', 'Edge'];
 
 /**
- * Sec-CH-UA-Platform values and the operating system name the User-Agent analysis uses
+ * Sec-CH-UA-Platform values and the operating system name the User-Agent analysis uses.
+ * These are all the values MDN documents except "Unknown", which matches no operating
+ * system. Chrome on iOS runs on WebKit, so its hints never reach this analyser.
  */
 const PLATFORMS: Record<string, string> = {
-  Windows: 'Windows',
-  macOS: 'OS X',
-  Linux: 'Linux',
-  'Chrome OS': 'Chrome OS',
   Android: 'Android',
+  'Chrome OS': 'Chrome OS',
+  'Chromium OS': 'Chrome OS',
+  iOS: 'iOS',
+  Linux: 'Linux',
+  macOS: 'OS X',
+  Windows: 'Windows',
+};
+
+/**
+ * Android ABIs, which Sec-CH-UA-Arch can list instead of an architecture, most preferred
+ * first, such as "[arm64-v8a, armeabi-v7a, armeabi]"
+ */
+const ABIS: Record<string, string> = {
+  'arm64-v8a': 'arm64',
+  'armeabi-v7a': 'arm',
+  armeabi: 'arm',
+  x86_64: 'x86_64',
+  x86: 'x86',
 };
 
 /**
@@ -319,9 +335,23 @@ class ClientHints {
       return;
     }
 
-    const arch = StructuredField.parseString(this.hints['sec-ch-ua-arch']);
+    const arch = (StructuredField.parseString(this.hints['sec-ch-ua-arch']) || '').trim().toLowerCase();
     const bitness = StructuredField.parseString(this.hints['sec-ch-ua-bitness']);
     const wow64 = StructuredField.parseBoolean(this.hints['sec-ch-ua-wow64']);
+
+    /* A list of Android ABIs names the architecture with its first, preferred, entry */
+
+    const abis = /^\[([^,\]]*)/.exec(arch);
+
+    if (abis) {
+      const abi = abis[1].trim();
+
+      if (Object.prototype.hasOwnProperty.call(ABIS, abi)) {
+        this.data.os.architecture = ABIS[abi];
+      }
+
+      return;
+    }
 
     if (arch !== 'x86' && arch !== 'arm') {
       return;
