@@ -815,13 +815,13 @@ class Television {
       let modelName = null;
       let found = false;
 
-      if ((match = /(?:DTVNetBrowser|InettvBrowser)\/[0-9.]+[A-Z]? ?\(([^;]*)\s*;\s*([^;]*)\s*;/u.exec(ua))) {
+      if ((match = /(?:DTVNetBrowser|InettvBrowser)\/[0-9.]+[A-Z]? ?\(([^;]*);\s*((?:[^\s;][^;]*)?);/u.exec(ua))) {
         vendorName = match[1].trim();
         modelName = match[2].trim();
         found = true;
       }
 
-      if ((match = /Hybridcast\/[0-9.]+ ?\([^;]*;([^;]*)\s*;\s*([^;]*)\s*;/u.exec(ua))) {
+      if ((match = /Hybridcast\/[0-9.]+ ?\([^;]*;([^;]*);\s*((?:[^\s;][^;]*)?);/u.exec(ua))) {
         vendorName = match[1].trim();
         modelName = match[2].trim();
         found = true;
@@ -902,7 +902,7 @@ class Television {
         found = true;
       }
 
-      if ((match = /(?:HbbTV|OHTV)\/[0-9.]+ \(([^;]*);\s*([^;]*)\s*;\s*([^;]*)\s*;/u.exec(ua))) {
+      if ((match = /(?:HbbTV|OHTV)\/[0-9.]+ \(([^;]*);\s*((?:[^\s;][^;]*)?);\s*((?:[^\s;][^;]*)?);/u.exec(ua))) {
         match[1] = match[1].trim();
         if (match[1] === '' || ['PVR', 'DL'].includes(match[1].split(' ')[0]) || match[1].includes('+')) {
           vendorName = Manufacturers.identify(Constants.deviceType.TELEVISION, match[2]);
@@ -915,7 +915,7 @@ class Television {
         found = true;
       }
 
-      if ((match = /(?:^|\s)SmartTV\/[0-9.]+ \(([^;]*)\s*;\s*([^;]*)\s*;/u.exec(ua))) {
+      if ((match = /(?:^|\s)SmartTV\/[0-9.]+ \(([^;]*);\s*((?:[^\s;][^;]*)?);/u.exec(ua))) {
         vendorName = Manufacturers.identify(Constants.deviceType.TELEVISION, match[1]);
         modelName = match[2].trim();
         found = true;

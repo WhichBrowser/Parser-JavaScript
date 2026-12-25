@@ -837,7 +837,7 @@ class Mobile {
       type: Constants.deviceType.MOBILE,
       carrier: 'DoCoMo',
     });
-    this.data.device.identifyModel(/\(FOMA ([^;]+)+;/u, ua, {
+    this.data.device.identifyModel(/\(FOMA ([^;]+);/u, ua, {
       type: Constants.deviceType.MOBILE,
       carrier: 'DoCoMo',
     });

@@ -1,3 +1,8 @@
+#### Unreleased
+
+- **Fixes:**
+  * Fixes a denial of service (ReDoS, CWE-1333, [GHSA-pp5g-pcfx-qrrj](https://github.com/WhichBrowser/Parser-JavaScript/security/advisories/GHSA-pp5g-pcfx-qrrj)): a crafted useragent string of less than 1,024 characters could block the parser, and the Node.js process with it, for more than 30 seconds. The expressions for DoCoMo FOMA devices, Windows Phone desktop mode, Tizen, HbbTV, SmartTV, Hybridcast and DTVNetBrowser no longer backtrack excessively. The detection results do not change. The FOMA expression was reported by F1Security Team HLML (@HLMLSAMDO)
+
 #### 0.11.1 (2026-12-17)
 
 - **Fixes:**
