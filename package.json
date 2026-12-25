@@ -1,6 +1,6 @@
 {
   "name": "which-browser",
-  "version": "0.11.1",
+  "version": "0.11.2",
   "description": "Browser sniffing tool and UA parser. Browser sniffing gone too far — A useragent parser library for JavaScript",
   "main": "dist/Parser.js",
   "types": "dist/Parser.d.ts",
