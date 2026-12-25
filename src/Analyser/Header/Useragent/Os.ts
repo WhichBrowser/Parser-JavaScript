@@ -1185,7 +1185,12 @@ class Os {
         }
 
         /* Desktop mode of WP 8.1 */
-        if ((match = /WPDesktop;\s*([^;\)]*)(?:;\s*([^;\)]*))?(?:;\s*([^;\)]*))?\) like Gecko/u.exec(ua))) {
+        if (
+          (match =
+            /WPDesktop;\s*((?:[^\s;\)][^;\)]*)?)(?:;\s*((?:[^\s;\)][^;\)]*)?))?(?:;\s*((?:[^\s;\)][^;\)]*)?))?\) like Gecko/u.exec(
+              ua
+            ))
+        ) {
           if (/^[A-Z]+$/.test(match[1]) && match[2]) {
             this.data.device.manufacturer = match[1];
             this.data.device.model = match[2];
@@ -1215,7 +1220,12 @@ class Os {
         }
 
         /* Desktop mode of WP 8.0 and 8.1 Update (buggy version) */
-        if ((match = /Touch; WPDesktop;\s*([^;\)]*)(?:;\s*([^;\)]*))?(?:;\s*([^;\)]*))?\)/u.exec(ua))) {
+        if (
+          (match =
+            /Touch; WPDesktop;\s*((?:[^\s;\)][^;\)]*)?)(?:;\s*((?:[^\s;\)][^;\)]*)?))?(?:;\s*((?:[^\s;\)][^;\)]*)?))?\)/u.exec(
+              ua
+            ))
+        ) {
           if (/^[A-Z]+$/.test(match[1]) && match[2]) {
             this.data.device.manufacturer = match[1];
             this.data.device.model = match[2];
@@ -1402,7 +1412,7 @@ class Os {
         }
       }
 
-      if ((match = /\s*([^;]+);\s+([^;\)]+)\)/u.exec(ua))) {
+      if ((match = /(?:^|;)\s*([^\s;][^;]*|\s);\s+([^\s;\)][^;\)]*|\s)\)/u.exec(ua))) {
         let falsepositive = false;
         if (match[1] === 'U') {
           falsepositive = true;
